@@ -1,0 +1,152 @@
+"""Local profile and manual-answer state, kept to GDPR principles.
+
+Stored: profile fields, manual answers (value, ISO date, entry version),
+last_run and last_nag timestamps. Nothing else: no names, emails, account
+IDs, prompts or file contents. The file is owner-only (0600).
+"""
+from __future__ import annotations
+
+import json
+import os
+import tempfile
+from datetime import date
+from pathlib import Path
+
+DEFAULT_PROFILE = {
+    "language": "en",
+    "account_types": ["team"],
+    "role": "member",
+    "machine": "laptop",
+    "work_dirs": [],
+    "interval_days": 7,
+    "cleanup_days": 7,
+}
+PROFILE_KEYS = frozenset(DEFAULT_PROFILE)
+ANSWER_VALUES = ("yes", "no", "na")
+_CHOICES = {
+    "language": ("en", "es"),
+    "role": ("member", "student", "org_admin"),
+    "machine": ("laptop", "shared_server"),
+}
+_ACCOUNT_TYPES = ("team", "personal", "api")
+
+
+def _empty() -> dict:
+    return {"profile": None, "answers": {}, "last_run": None, "last_nag": None}
+
+
+def state_path(env: dict, home: Path) -> Path:
+    base = env.get("CLAUDE_PLUGIN_DATA")
+    return Path(base) / "state.json" if base else Path(home) / ".tutela" / "state.json"
+
+
+def load_state(path: Path) -> dict:
+    """Load state; a corrupt file is moved to state.json.bak and replaced."""
+    path = Path(path)
+    if not path.exists():
+        return _empty()
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        if not isinstance(data, dict):
+            raise ValueError("not an object")
+    except (OSError, ValueError):
+        os.replace(path, path.with_name(path.name + ".bak"))
+        return _empty()
+    state = _empty()
+    state.update({k: data[k] for k in state if k in data})
+    if not isinstance(state["answers"], dict):
+        state["answers"] = {}
+    return state
+
+
+def save_state(path: Path, state: dict) -> None:
+    """Atomic write, directory 0700, file 0600; only the known keys."""
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    os.chmod(path.parent, 0o700)
+    clean = {k: state.get(k) for k in _empty()}
+    fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=".state.")
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as fh:
+            json.dump(clean, fh, indent=2, sort_keys=True)
+            fh.write("\n")
+        os.chmod(tmp, 0o600)
+        os.replace(tmp, path)
+    except BaseException:
+        if os.path.exists(tmp):
+            os.unlink(tmp)
+        raise
+
+
+def forget(path: Path) -> bool:
+    """Delete the state file (and its backup). True if something was removed."""
+    removed = False
+    for p in (Path(path), Path(path).with_name(Path(path).name + ".bak")):
+        if p.exists():
+            p.unlink()
+            removed = True
+    return removed
+
+
+def record_answer(state: dict, entry_id: str, value: str, version: int,
+                  today: date) -> None:
+    if value not in ANSWER_VALUES:
+        raise ValueError(f"answer must be one of {ANSWER_VALUES}, got {value!r}")
+    state.setdefault("answers", {})[entry_id] = {
+        "value": value, "date": today.isoformat(), "version": version}
+
+
+def manual_status(entry: dict, state: dict, today: date) -> str:
+    ans = (state.get("answers") or {}).get(entry["id"])
+    if not ans or ans.get("version") != entry["version"]:
+        return "due"
+    rd = entry.get("recheck_days")
+    try:
+        answered = date.fromisoformat(ans["date"])
+    except (KeyError, TypeError, ValueError):
+        return "due"
+    if rd is not None and (today - answered).days > rd:
+        return "due"
+    return {"yes": "pass", "no": "fail", "na": "na"}.get(ans.get("value"), "due")
+
+
+def prune(state: dict, catalogue: dict, today: date) -> None:
+    """Drop answers for unknown ids and answers older than 2 x recheck_days."""
+    by_id = {e["id"]: e for e in catalogue["entries"]}
+    keep = {}
+    for eid, ans in (state.get("answers") or {}).items():
+        entry = by_id.get(eid)
+        if entry is None:
+            continue
+        rd = entry.get("recheck_days")
+        try:
+            age = (today - date.fromisoformat(ans["date"])).days
+        except (KeyError, TypeError, ValueError):
+            continue
+        if rd is not None and age > 2 * rd:
+            continue
+        keep[eid] = ans
+    state["answers"] = keep
+
+
+def set_profile(state: dict, updates: dict) -> None:
+    """Validate and apply profile updates (starting from defaults)."""
+    profile = dict(DEFAULT_PROFILE)
+    profile.update(state.get("profile") or {})
+    for key, val in updates.items():
+        if key not in PROFILE_KEYS:
+            raise ValueError(f"unknown profile key {key!r}")
+        if key in _CHOICES and val not in _CHOICES[key]:
+            raise ValueError(f"{key} must be one of {_CHOICES[key]}")
+        if key == "account_types":
+            if not isinstance(val, list) or not val \
+                    or any(v not in _ACCOUNT_TYPES for v in val):
+                raise ValueError(f"account_types must be a list from {_ACCOUNT_TYPES}")
+        if key == "work_dirs":
+            if not isinstance(val, list) or any(not isinstance(v, str) for v in val):
+                raise ValueError("work_dirs must be a list of paths")
+        if key in ("interval_days", "cleanup_days"):
+            if not isinstance(val, int) or isinstance(val, bool) or val < 1:
+                raise ValueError(f"{key} must be an integer >= 1")
+        profile[key] = val
+    state["profile"] = profile
