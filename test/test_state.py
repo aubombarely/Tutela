@@ -30,9 +30,11 @@ class TestPaths(StateFixture):
     def test_state_path_default(self):
         self.assertEqual(state_path({}, self.home), self.path)
 
-    def test_state_path_plugin_data(self):
+    def test_state_path_same_for_hook_and_bash(self):
+        # CLAUDE_PLUGIN_DATA is set for hooks but not for Bash-tool commands,
+        # so the hook and the skill must agree on one location: ~/.tutela/.
         self.assertEqual(state_path({"CLAUDE_PLUGIN_DATA": "/x/y"}, self.home),
-                         Path("/x/y/state.json"))
+                         state_path({}, self.home))
 
 
 class TestPersistence(StateFixture):

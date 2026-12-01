@@ -36,8 +36,13 @@ def _empty() -> dict:
 
 
 def state_path(env: dict, home: Path) -> Path:
-    base = env.get("CLAUDE_PLUGIN_DATA")
-    return Path(base) / "state.json" if base else Path(home) / ".tutela" / "state.json"
+    """Always ~/.tutela/state.json.
+
+    CLAUDE_PLUGIN_DATA is exported to hooks but not to Bash-tool commands, so
+    using it would split state between the SessionStart hook and the skill.
+    `env` is kept in the signature for callers; it is deliberately unused.
+    """
+    return Path(home) / ".tutela" / "state.json"
 
 
 def load_state(path: Path) -> dict:
