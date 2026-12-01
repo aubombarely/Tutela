@@ -1,5 +1,5 @@
 {
-  "catalogue_version": 1,
+  "catalogue_version": 2,
   "sources_read": "2026-12-01",
   "entries": [
     {
@@ -222,7 +222,8 @@
           "~/Documents",
           "~/Desktop",
           "~/Downloads"
-        ]
+        ],
+        "reopened_by": "sandbox.filesystem.allowRead"
       },
       "fix": {
         "type": "settings_merge",
@@ -375,7 +376,12 @@
       "recheck_days": null,
       "check": {
         "type": "env_set",
-        "var": "DISABLE_FEEDBACK_COMMAND"
+        "var": "DISABLE_FEEDBACK_COMMAND",
+        "truthy": true,
+        "aliases": [
+          "DISABLE_BUG_COMMAND",
+          "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC"
+        ]
       },
       "fix": {
         "type": "settings_merge",
@@ -418,7 +424,12 @@
       "recheck_days": null,
       "check": {
         "type": "env_set",
-        "var": "CLAUDE_CODE_DISABLE_FEEDBACK_SURVEY"
+        "var": "CLAUDE_CODE_DISABLE_FEEDBACK_SURVEY",
+        "truthy": true,
+        "aliases": [
+          "DISABLE_TELEMETRY",
+          "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC"
+        ]
       },
       "fix": {
         "type": "settings_merge",
@@ -557,7 +568,7 @@
         "type": "settings_merge",
         "target": "user",
         "patch": {
-          "cleanupPeriodDays": "<cleanup_days from profile>"
+          "cleanupPeriodDays": "<cleanup_days from profile, written as a JSON number>"
         }
       }
     },
@@ -676,7 +687,8 @@
       "check": {
         "type": "setting_equals",
         "path": "permissions.disableBypassPermissionsMode",
-        "value": "disable"
+        "value": "disable",
+        "source": "managed"
       },
       "fix": {
         "type": "note_for_sysadmin",
@@ -789,7 +801,10 @@
         "linux",
         "win32"
       ],
-      "recheck_days": null
+      "recheck_days": null,
+      "check": {
+        "type": "mcp_servers"
+      }
     },
     {
       "id": "LAB-info-allow-rules",
@@ -819,7 +834,10 @@
         "linux",
         "win32"
       ],
-      "recheck_days": null
+      "recheck_days": null,
+      "check": {
+        "type": "allow_rules"
+      }
     },
     {
       "id": "ORG-rate-chats",

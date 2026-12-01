@@ -11,25 +11,27 @@ MAX_HOOK_LINES = 6
 TEXT = {
     "en": {
         "header": "Tutela: {n} AI-use requirement(s) need attention:",
-        "fail": "failed", "due": "check due",
+        "fail": "failed", "due": "check due", "error": "could not be checked",
         "more": "  … and {n} more",
         "footer": "Run /tutela audit for details.",
         "nag": "Tutela is not set up yet. Run /tutela setup to check your "
                "Claude use against the CSIC and EU AI guidelines.",
         "problem": "Settings problem",
         "cols": ("Status", "Severity", "Requirement", "Sources"),
-        "status": {"pass": "pass", "fail": "FAIL", "due": "DUE", "na": "n.a.", "info": "info"},
+        "status": {"pass": "pass", "fail": "FAIL", "due": "DUE", "na": "n.a.", "info": "info",
+                   "error": "ERROR"},
     },
     "es": {
         "header": "Tutela: {n} requisito(s) de uso de IA requieren atención:",
-        "fail": "no cumplido", "due": "pendiente de revisar",
+        "fail": "no cumplido", "due": "pendiente de revisar", "error": "no se pudo comprobar",
         "more": "  … y {n} más",
         "footer": "Ejecuta /tutela audit para ver los detalles.",
         "nag": "Tutela aún no está configurado. Ejecuta /tutela setup para "
                "revisar tu uso de Claude según las guías de IA del CSIC y la UE.",
         "problem": "Problema de configuración",
         "cols": ("Estado", "Gravedad", "Requisito", "Fuentes"),
-        "status": {"pass": "cumple", "fail": "FALLA", "due": "PENDIENTE", "na": "n.a.", "info": "info"},
+        "status": {"pass": "cumple", "fail": "FALLA", "due": "PENDIENTE", "na": "n.a.", "info": "info",
+                   "error": "ERROR"},
     },
 }
 
@@ -49,7 +51,7 @@ def _evaluate_entry(entry: dict, ctx: Ctx, state: dict, data_class: "str | None"
     if not applies(entry, ctx.profile, ctx.platform, data_class):
         return "na", "does not apply to this profile/platform/project"
     if entry["kind"] == "manual":
-        return manual_status(entry, state, ctx.today), "manual"
+        return manual_status(entry, state, ctx.today, str(ctx.project)), "manual"
     check = entry.get("check")
     if entry["kind"] == "info":
         if not check:
@@ -60,15 +62,17 @@ def _evaluate_entry(entry: dict, ctx: Ctx, state: dict, data_class: "str | None"
             return "info", f"check error: {exc!r}"
     try:
         passed, detail = run_check(check, ctx)
-    except Exception as exc:
-        return "info", f"check error: {exc!r}"
+    except Exception as exc:  # a broken check must still demand attention
+        return "error", f"check error: {exc!r}"
+    if passed is None:
+        return "na", detail
     return ("pass" if passed else "fail"), detail
 
 
 def evaluate(catalogue: dict, ctx: Ctx, state: dict, problems: list) -> list:
     """One result row per catalogue entry, plus info rows for settings read problems."""
     lang = ctx.profile.get("language", "en")
-    data_class = read_data_class(ctx.project)
+    data_class = read_data_class(ctx.start_dir(), ctx.project)
     rows = []
     for entry in catalogue["entries"]:
         status, detail = _evaluate_entry(entry, ctx, state, data_class)
@@ -83,7 +87,8 @@ def evaluate(catalogue: dict, ctx: Ctx, state: dict, problems: list) -> list:
 
 def attention_rows(rows: list) -> list:
     """Required rows that failed or are due."""
-    return [r for r in rows if r["severity"] == "required" and r["status"] in ("fail", "due")]
+    return [r for r in rows
+            if r["severity"] == "required" and r["status"] in ("fail", "due", "error")]
 
 
 def hook_summary(rows: list, lang: str) -> "str | None":

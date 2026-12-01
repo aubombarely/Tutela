@@ -60,10 +60,10 @@ class TestEvaluate(ReportFixture):
         rows = evaluate(cat, self.ctx(), {"answers": {}}, [])
         self.assertEqual([r["id"] for r in rows], ["A", "B", "Z"])
 
-    def test_check_exception_becomes_info(self):
+    def test_check_exception_becomes_error(self):
         cat = {"entries": [entry("X", check={"type": "setting_equals"})]}  # missing keys
         rows = evaluate(cat, self.ctx(), {"answers": {}}, [])
-        self.assertEqual(rows[0]["status"], "info")
+        self.assertEqual(rows[0]["status"], "error")
 
 
 class TestHookSummary(unittest.TestCase):

@@ -72,10 +72,14 @@ Bring this machine and the user's practice into line, one approved change at a t
 3. **Automatic items.** Run `--format json`. For each row with status `fail`
    and kind `auto`, required items first:
    - Show the requirement, its risk, the exact change (the entry's `fix`) and
-     the target file: `user` = `~/.claude/settings.json`, `project_local` =
-     `<project>/.claude/settings.local.json`. Replace placeholders
-     (`<work_dirs from profile>`, `<cleanup_days from profile>`) with the
-     profile values.
+     the target file: `user` = `$CLAUDE_CONFIG_DIR/settings.json` if that
+     variable is set, else `~/.claude/settings.json`; `project_local` =
+     `<repo root>/.claude/settings.local.json`. Replace placeholders with
+     the profile values, keeping JSON types: `<work_dirs from profile>`
+     becomes a list of strings, and `<cleanup_days from profile, written as a
+     JSON number>` becomes a bare number such as `7`, never `"7"`. Claude Code
+     ignores a whole settings file with a wrongly typed value, sandbox
+     included.
    - Mention trade-offs: strict sandbox mode means doing some tasks by hand;
      `CLAUDE_CODE_SKIP_PROMPT_HISTORY` disables session resume; turning off
      non-essential traffic also stops auto-updates.
@@ -112,7 +116,9 @@ Bring this machine and the user's practice into line, one approved change at a t
 ## Rules
 
 - Change settings only through approved edits; never silently.
-- Nothing from the profile, answers or settings leaves the machine: no
-  Artifacts, docs, connectors or web requests with that content.
+- Tutela itself makes no network calls. The audit output you read (profile,
+  work folders, settings details) reaches the model as tool output under the
+  user's plan terms. Never copy it into Artifacts, docs, connectors or web
+  requests.
 - A manual item passes only when the user ticked it.
 - When citing a source, use `sources.md`; do not invent clause numbers.

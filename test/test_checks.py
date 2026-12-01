@@ -107,10 +107,10 @@ class TestLists(CheckFixture):
              "match": "all", "paths": True, "items": [str(self.home / "link")]}
         self.assertTrue(self.ok(c, settings={"sandbox": {"filesystem": {"allowRead": [str(real)]}}}))
 
-    def test_items_from_profile_empty_is_pass(self):
+    def test_items_from_profile_empty_is_na(self):
         c = {"type": "list_contains", "path": "sandbox.filesystem.allowRead",
              "match": "all", "paths": True, "items_from_profile": "work_dirs"}
-        self.assertTrue(self.ok(c, profile={"work_dirs": []}))
+        self.assertIsNone(self.ok(c, profile={"work_dirs": []}))
         wd = str(self.home / "work")
         self.assertFalse(self.ok(c, profile={"work_dirs": [wd]}))
         self.assertTrue(self.ok(c, profile={"work_dirs": [wd]},

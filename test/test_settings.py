@@ -37,7 +37,8 @@ class SettingsFixture(unittest.TestCase):
         self.write(self.project / ".claude" / "settings.local.json", data)
 
     def load(self):
-        return load_effective_settings(self.home, self.project, self.managed)
+        return load_effective_settings(self.home / ".claude", self.project, self.project,
+                                       self.home, self.managed)
 
 
 class TestMerge(SettingsFixture):

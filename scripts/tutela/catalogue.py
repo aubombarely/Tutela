@@ -7,8 +7,23 @@ from pathlib import Path
 CHECK_TYPES = frozenset({
     "env_set", "setting_equals", "setting_max", "list_contains",
     "file_exists", "file_age_max", "file_contains", "not_setting",
-    "claude_md_data_class", "rc_sets_var",
+    "claude_md_data_class", "rc_sets_var", "allow_rules", "mcp_servers",
 })
+# Required parameters per check type; a tuple means "one of these".
+CHECK_PARAMS = {
+    "env_set": ("var",),
+    "setting_equals": ("path", "value"),
+    "not_setting": ("path", "value"),
+    "setting_max": ("path", ("max", "max_from_profile")),
+    "list_contains": ("path", ("items", "items_from_profile")),
+    "file_exists": ("path",),
+    "file_age_max": ("path", ("days", "days_from_profile")),
+    "file_contains": ("path", "text"),
+    "claude_md_data_class": (),
+    "rc_sets_var": ("var",),
+    "allow_rules": (),
+    "mcp_servers": (),
+}
 SEVERITIES = frozenset({"required", "recommended", "info"})
 KINDS = frozenset({"auto", "manual", "info"})
 SCOPES = frozenset({"machine", "project", "org", "practice"})
@@ -20,6 +35,15 @@ TEXT_KEYS = ("title", "explain", "risk")
 
 class CatalogueError(ValueError):
     """Raised when the catalogue file or one of its entries is invalid."""
+
+
+def _validate_check(eid: str, check: object) -> None:
+    if not isinstance(check, dict) or check.get("type") not in CHECK_TYPES:
+        raise CatalogueError(f"{eid}: check needs a known type")
+    for param in CHECK_PARAMS[check["type"]]:
+        options = param if isinstance(param, tuple) else (param,)
+        if not any(o in check for o in options):
+            raise CatalogueError(f"{eid}: {check['type']} check needs {' or '.join(options)}")
 
 
 def _validate_entry(entry: dict) -> None:
@@ -35,14 +59,14 @@ def _validate_entry(entry: dict) -> None:
             raise CatalogueError(f"{eid}: bad {key} {entry[key]!r}")
     for key in TEXT_KEYS:
         text = entry[key]
-        if not isinstance(text, dict) or any(not text.get(l) for l in LANGS):
-            raise CatalogueError(f"{eid}: {key} needs non-empty 'en' and 'es'")
+        if not isinstance(text, dict) or any(not text.get(l) for l in LANGS) \
+                or set(text) - set(LANGS):
+            raise CatalogueError(f"{eid}: {key} needs exactly non-empty 'en' and 'es'")
     if not isinstance(entry["sources"], list) or not entry["sources"]:
         raise CatalogueError(f"{eid}: sources must be a non-empty list")
-    if entry["kind"] == "auto":
-        check = entry.get("check")
-        if not isinstance(check, dict) or check.get("type") not in CHECK_TYPES:
-            raise CatalogueError(f"{eid}: auto entry needs a known check type")
+    check = entry.get("check")
+    if entry["kind"] == "auto" or check is not None:
+        _validate_check(eid, check)
     if entry["kind"] == "manual":
         rd = entry.get("recheck_days")
         if rd is not None and not isinstance(rd, int):
@@ -55,7 +79,7 @@ def load_catalogue(path: Path) -> dict:
         data = json.loads(Path(path).read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as exc:
         raise CatalogueError(f"cannot read catalogue {path}: {exc}") from exc
-    if not isinstance(data.get("catalogue_version"), int):
+    if not isinstance(data, dict) or not isinstance(data.get("catalogue_version"), int):
         raise CatalogueError("catalogue_version must be an integer")
     entries = data.get("entries")
     if not isinstance(entries, list):

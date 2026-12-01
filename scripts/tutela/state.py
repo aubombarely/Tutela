@@ -9,7 +9,7 @@ from __future__ import annotations
 import json
 import os
 import tempfile
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
 
 DEFAULT_PROFILE = {
@@ -45,22 +45,50 @@ def state_path(env: dict, home: Path) -> Path:
     return Path(home) / ".tutela" / "state.json"
 
 
+def _valid_answer(ans: object) -> bool:
+    if not isinstance(ans, dict) or ans.get("value") not in ANSWER_VALUES \
+            or not isinstance(ans.get("version"), int):
+        return False
+    try:
+        date.fromisoformat(ans.get("date"))
+    except (TypeError, ValueError):
+        return False
+    return True
+
+
+def _check_shape(data: object) -> None:
+    """Raise ValueError unless data has the exact shape Tutela writes."""
+    if not isinstance(data, dict):
+        raise ValueError("not an object")
+    profile = data.get("profile")
+    if profile is not None:
+        if not isinstance(profile, dict):
+            raise ValueError("profile is not an object")
+        set_profile({"profile": None}, profile)  # validates keys and value types
+    answers = data.get("answers", {})
+    if not isinstance(answers, dict) or not all(_valid_answer(a) for a in answers.values()):
+        raise ValueError("bad answers")
+    for key in ("last_run", "last_nag"):
+        val = data.get(key)
+        if val is not None:
+            if not isinstance(val, str):
+                raise ValueError(f"bad {key}")
+            datetime.fromisoformat(val)
+
+
 def load_state(path: Path) -> dict:
-    """Load state; a corrupt file is moved to state.json.bak and replaced."""
+    """Load state; a corrupt or mis-shaped file is moved to state.json.bak and replaced."""
     path = Path(path)
     if not path.exists():
         return _empty()
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
-        if not isinstance(data, dict):
-            raise ValueError("not an object")
-    except (OSError, ValueError):
+        _check_shape(data)
+    except (OSError, ValueError, TypeError):
         os.replace(path, path.with_name(path.name + ".bak"))
         return _empty()
     state = _empty()
     state.update({k: data[k] for k in state if k in data})
-    if not isinstance(state["answers"], dict):
-        state["answers"] = {}
     return state
 
 
@@ -93,6 +121,13 @@ def forget(path: Path) -> bool:
     return removed
 
 
+def answer_key(entry: dict, project: "str | None") -> str:
+    """Storage key: project-scoped answers are kept per project path."""
+    if entry.get("scope") == "project" and project:
+        return f"{entry['id']}@{project}"
+    return entry["id"]
+
+
 def record_answer(state: dict, entry_id: str, value: str, version: int,
                   today: date) -> None:
     """Store a yes/no/na answer with today's date and the entry version."""
@@ -102,9 +137,10 @@ def record_answer(state: dict, entry_id: str, value: str, version: int,
         "value": value, "date": today.isoformat(), "version": version}
 
 
-def manual_status(entry: dict, state: dict, today: date) -> str:
+def manual_status(entry: dict, state: dict, today: date,
+                  project: "str | None" = None) -> str:
     """pass / fail / na from a valid answer; due when missing, expired or outdated."""
-    ans = (state.get("answers") or {}).get(entry["id"])
+    ans = (state.get("answers") or {}).get(answer_key(entry, project))
     if not ans or ans.get("version") != entry["version"]:
         return "due"
     rd = entry.get("recheck_days")
@@ -121,8 +157,8 @@ def prune(state: dict, catalogue: dict, today: date) -> None:
     """Drop answers for unknown ids and answers older than 2 x recheck_days."""
     by_id = {e["id"]: e for e in catalogue["entries"]}
     keep = {}
-    for eid, ans in (state.get("answers") or {}).items():
-        entry = by_id.get(eid)
+    for key, ans in (state.get("answers") or {}).items():
+        entry = by_id.get(key.split("@", 1)[0])
         if entry is None:
             continue
         rd = entry.get("recheck_days")
@@ -132,7 +168,7 @@ def prune(state: dict, catalogue: dict, today: date) -> None:
             continue
         if rd is not None and age > 2 * rd:
             continue
-        keep[eid] = ans
+        keep[key] = ans
     state["answers"] = keep
 
 

@@ -86,15 +86,17 @@ approval.
 
 ## Data protection
 
-Even though it never leaves the machine, the state file follows GDPR
-principles:
+The state file stays on the user's machine and follows GDPR principles.
+When the `/tutela` skill runs the checker, its output (profile, work folders,
+settings details) is shown to Claude like any other tool output, under the
+user's plan terms.
 
 - **Stored:** profile (language, account types, role, machine type, work
   folders, re-check interval, retention days), manual answers (yes/no/n.a.,
   date, requirement version), time of the last check and of the last setup
   reminder.
 - **Never stored:** names, emails, account IDs, prompts, file contents.
-- **No network:** Tutela makes no network calls and sends no telemetry.
+- **No network:** the checker makes no network calls and sends no telemetry.
 - **Access:** folder `0700`, file `0600`.
 - **Retention:** answers older than twice their re-check period, or for
   requirements that no longer exist, are dropped.

@@ -3,8 +3,8 @@
 decalogue, the EU Living Guidelines on generative AI in research,
 Anthropic's documentation and the lab's confidentiality rules.
 
-It never writes Claude Code settings. Its only write is its own state file
-(~/.tutela/state.json or $CLAUDE_PLUGIN_DATA/state.json, mode 0600).
+It never writes Claude Code settings and makes no network calls. Its only
+write is its own state file (~/.tutela/state.json, mode 0600).
 """
 from __future__ import annotations
 
@@ -21,9 +21,11 @@ from tutela import VERSION  # noqa: E402
 from tutela.catalogue import CatalogueError, load_catalogue  # noqa: E402
 from tutela.checks import Ctx  # noqa: E402
 from tutela.report import evaluate, format_table, hook_summary, nag_text  # noqa: E402
-from tutela.settings import find_project_root, load_effective_settings  # noqa: E402
+from tutela.settings import (find_project_root, load_effective_settings,  # noqa: E402
+                             load_managed_settings)
 from tutela.state import (DEFAULT_PROFILE, forget, load_state, prune,  # noqa: E402
-                          record_answer, save_state, set_profile, state_path)
+                          answer_key, record_answer, save_state, set_profile,
+                          state_path)
 
 DEFAULT_CATALOGUE = Path(__file__).resolve().parent.parent / "catalogue" / "requirements.json"
 LIST_KEYS = ("account_types", "work_dirs")
@@ -112,11 +114,22 @@ def _parse_configure(pairs: list, home: Path) -> dict:
 
 # ------------------------------------------------------------ modes
 
+def _config_dir(home: Path) -> Path:
+    """Claude Code's user config folder: $CLAUDE_CONFIG_DIR, else ~/.claude."""
+    raw = os.environ.get("CLAUDE_CONFIG_DIR")
+    return Path(raw).expanduser().resolve() if raw else home / ".claude"
+
+
 def _context(args: argparse.Namespace, profile: dict) -> tuple:
     project = find_project_root(args.cwd)
-    settings, problems = load_effective_settings(args.home, project, args.managed_dir)
+    config_dir = _config_dir(args.home)
+    settings, problems = load_effective_settings(config_dir, args.cwd, project, args.home,
+                                                 args.managed_dir)
+    managed, _ = load_managed_settings(args.managed_dir)
+    custom = config_dir if os.environ.get("CLAUDE_CONFIG_DIR") else None
     ctx = Ctx(home=args.home, project=project, platform=sys.platform, env=dict(os.environ),
-              settings=settings, profile=profile, today=date.today())
+              settings=settings, profile=profile, today=date.today(), cwd=args.cwd,
+              managed_settings=managed, config_dir=custom)
     return ctx, problems
 
 
@@ -193,6 +206,7 @@ def _run_state_ops(args: argparse.Namespace, spath: Path) -> int:
             print(f"ERROR: {exc}", file=sys.stderr)
             return 1
         by_id = {e["id"]: e for e in catalogue["entries"]}
+        project = str(find_project_root(args.cwd))
         for pair in args.record:
             eid, _, value = pair.partition("=")
             entry = by_id.get(eid)
@@ -200,7 +214,8 @@ def _run_state_ops(args: argparse.Namespace, spath: Path) -> int:
                 print(f"ERROR: {eid!r} is not a manual requirement", file=sys.stderr)
                 return 2
             try:
-                record_answer(state, eid, value, entry["version"], date.today())
+                record_answer(state, answer_key(entry, project), value, entry["version"],
+                              date.today())
             except ValueError as exc:
                 print(f"ERROR: {exc}", file=sys.stderr)
                 return 2
