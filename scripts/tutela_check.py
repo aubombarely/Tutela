@@ -18,14 +18,15 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from tutela import VERSION  # noqa: E402
-from tutela.catalogue import CatalogueError, load_catalogue  # noqa: E402
+from tutela.catalogue import CatalogueError, load_catalogue, load_sources  # noqa: E402
 from tutela.checks import Ctx  # noqa: E402
-from tutela.report import evaluate, format_table, hook_summary, nag_text  # noqa: E402
+from tutela.report import (evaluate, format_markdown, format_table, hook_summary,  # noqa: E402
+                           nag_text)
 from tutela.settings import (find_project_root, load_effective_settings,  # noqa: E402
                              load_managed_settings)
 from tutela.state import (DEFAULT_PROFILE, forget, load_state, prune,  # noqa: E402
-                          answer_key, record_answer, save_state, set_profile,
-                          state_path)
+                          answer_key, record_answer, save_report, save_state,
+                          set_profile, state_path)
 
 DEFAULT_CATALOGUE = Path(__file__).resolve().parent.parent / "catalogue" / "requirements.json"
 LIST_KEYS = ("account_types", "work_dirs")
@@ -73,6 +74,9 @@ def _parse_args(argv: "list | None" = None) -> argparse.Namespace:
     mode.add_argument("--report", action="store_true", help="Full report (default)")
     mode.add_argument("--hook", action="store_true",
                       help="SessionStart mode: quiet unless a required item needs attention")
+    mode.add_argument("--save-report", action="store_true",
+                      help="Write the report as Markdown to ~/.tutela/reports/ (owner-only, "
+                           "local; never upload it) and print its path")
     ap.add_argument("--format", choices=("text", "json"), default="text")
     ap.add_argument("--record", action="append", default=[], metavar="ID=yes|no|na",
                     help="Record a manual answer (repeatable)")
@@ -164,7 +168,7 @@ def _run_hook(args: argparse.Namespace, spath: Path) -> int:
 
 
 def _run_report(args: argparse.Namespace, spath: Path) -> int:
-    if args.format == "text":
+    if args.format == "text" and not args.save_report:
         _print_quote()
     try:
         catalogue = load_catalogue(args.catalogue)
@@ -175,7 +179,14 @@ def _run_report(args: argparse.Namespace, spath: Path) -> int:
     profile = state.get("profile") or dict(DEFAULT_PROFILE)
     ctx, problems = _context(args, profile)
     rows = evaluate(catalogue, ctx, state, problems)
-    if args.format == "json":
+    if args.save_report:
+        entries = {e["id"]: e for e in catalogue["entries"]}
+        sources = load_sources(args.catalogue.parent / "sources.md")
+        text = format_markdown(rows, entries, sources, profile, date.today(), VERSION)
+        out = save_report(spath, f"tutela_report_{date.today().isoformat()}.md", text)
+        _log(f"Report saved (local only, mode 0600): {out}")
+        print(out)
+    elif args.format == "json":
         print(json.dumps({"version": VERSION,
                           "catalogue_version": catalogue["catalogue_version"],
                           "profile_exists": bool(state.get("profile")),

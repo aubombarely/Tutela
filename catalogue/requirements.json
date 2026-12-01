@@ -1,5 +1,5 @@
 {
-  "catalogue_version": 2,
+  "catalogue_version": 3,
   "sources_read": "2026-12-01",
   "entries": [
     {
@@ -841,7 +841,7 @@
     },
     {
       "id": "ORG-rate-chats",
-      "version": 1,
+      "version": 2,
       "severity": "required",
       "kind": "manual",
       "scope": "org",
@@ -850,13 +850,14 @@
         "es": "Valoraciones de chats desactivadas"
       },
       "sources": [
+        "ANT-feedback-settings",
         "ANT-training",
         "CSIC-4",
         "LAB-manual"
       ],
       "explain": {
-        "en": "A thumbs up/down stores the whole conversation for up to 5 years. Owners can switch ratings off for everyone with 'Rate chats' under Data and Privacy.",
-        "es": "Un pulgar arriba/abajo guarda la conversación completa hasta 5 años. Los propietarios pueden desactivar las valoraciones para todos con 'Rate chats' en Data and Privacy."
+        "en": "A thumbs up/down stores the whole conversation for up to 5 years. Owners can switch ratings off for everyone with the 'Rate chats' toggle under Data and Privacy. The setting can show as 'Restricted' and be locked by an organisation policy, even for the Primary Owner.",
+        "es": "Un pulgar arriba/abajo guarda la conversación completa hasta 5 años. Los propietarios pueden desactivar las valoraciones para todos con el interruptor 'Rate chats' en Data and Privacy. El ajuste puede aparecer como 'Restricted' y estar bloqueado por una política de la organización, incluso para el Primary Owner."
       },
       "risk": {
         "en": "Any member can share a confidential chat with one click.",
@@ -877,13 +878,13 @@
       ],
       "recheck_days": 180,
       "how_to_verify": {
-        "en": "claude.ai → Organization settings → Data and Privacy → 'Rate chats' is off.",
-        "es": "claude.ai → Organization settings (configuración de la organización) → Data and Privacy → 'Rate chats' está desactivado."
+        "en": "claude.ai → Organization settings → Data and Privacy → 'Rate chats' is off. If it is locked or unclear, check in practice: no 👍/👎 buttons appear under Claude's replies.",
+        "es": "claude.ai → Organization settings → Data and Privacy → 'Rate chats' está desactivado. Si está bloqueado o no queda claro, compruébalo en la práctica: no aparecen botones 👍/👎 bajo las respuestas de Claude."
       }
     },
     {
       "id": "ORG-connectors",
-      "version": 1,
+      "version": 2,
       "severity": "required",
       "kind": "manual",
       "scope": "org",
@@ -892,13 +893,14 @@
         "es": "Conectores configurados por rol"
       },
       "sources": [
-        "ANT-org-admin",
+        "ANT-autoconnect",
+        "ANT-rbac-enterprise",
         "CSIC-7",
         "LAB-manual"
       ],
       "explain": {
-        "en": "Set each connector to Always allow, Needs approval or Blocked per role. Block unused ones; require approval for any that write outside (Drive, Slack, Notion).",
-        "es": "Configura cada conector como Always allow, Needs approval o Blocked según el rol. Bloquea los que no se usen y exige aprobación para los que escriben fuera (Drive, Slack, Notion)."
+        "en": "Connectors let Claude read and write in outside services. On the Team plan, Organization settings → Connectors lists Type, Autoconnect and Category; Autoconnect gives a connector to every member automatically. Keep Autoconnect only for connectors everyone needs and remove unused ones, above all those that write outside Claude (Drive, Slack, Notion, Gmail). Per-role Always allow / Needs approval / Blocked levels exist only on Enterprise plans.",
+        "es": "Los conectores permiten a Claude leer y escribir en servicios externos. En el plan Team, Organization settings → Connectors muestra Type, Autoconnect y Category; Autoconnect da el conector automáticamente a todos los miembros. Deja Autoconnect solo en los conectores que todo el mundo necesita y quita los que no se usan, sobre todo los que escriben fuera de Claude (Drive, Slack, Notion, Gmail). Los niveles por rol Always allow / Needs approval / Blocked solo existen en los planes Enterprise."
       },
       "risk": {
         "en": "Members connect services that copy data outside the organisation.",
@@ -919,13 +921,13 @@
       ],
       "recheck_days": 180,
       "how_to_verify": {
-        "en": "claude.ai → Organization settings → Connectors.",
-        "es": "claude.ai → Organization settings (configuración de la organización) → Connectors."
+        "en": "claude.ai → Organization settings → Connectors: Autoconnect is off for connectors not everyone needs, and unused connectors are removed. On Enterprise, also check each role's Connectors tab.",
+        "es": "claude.ai → Organization settings → Connectors: Autoconnect está desactivado en los conectores que no todo el mundo necesita y se han quitado los que no se usan. En Enterprise, revisa también la pestaña Connectors de cada rol."
       }
     },
     {
       "id": "ORG-capabilities",
-      "version": 1,
+      "version": 2,
       "severity": "required",
       "kind": "manual",
       "scope": "org",
@@ -935,12 +937,14 @@
       },
       "sources": [
         "ANT-org-admin",
+        "ANT-seats",
+        "ANT-roles",
         "CSIC-9",
         "LAB-manual"
       ],
       "explain": {
-        "en": "Grant Claude Code, web search and memory only to roles that need them and have been trained.",
-        "es": "Concede Claude Code, búsqueda web y memoria solo a los roles que los necesitan y han recibido formación."
+        "en": "Claude Code, web search and memory should go only to people who need them and have been trained. On the Team plan every seat (Standard and Premium) includes Claude Code and there are no per-role capability settings, so the control is membership itself: invite only trained people and remove those who leave. Enterprise plans add custom roles with per-role capabilities.",
+        "es": "Claude Code, la búsqueda web y la memoria solo deben tenerlos quienes los necesitan y han recibido formación. En el plan Team todas las plazas (Standard y Premium) incluyen Claude Code y no hay ajustes de capacidades por rol, así que el control es la propia pertenencia: invita solo a personas formadas y da de baja a quien se va. Los planes Enterprise añaden roles personalizados con capacidades por rol."
       },
       "risk": {
         "en": "Untrained users get powerful tools by default.",
@@ -961,13 +965,13 @@
       ],
       "recheck_days": 180,
       "how_to_verify": {
-        "en": "claude.ai → Organization settings → Roles → Capabilities.",
-        "es": "claude.ai → Organization settings (configuración de la organización) → Roles → Capabilities."
+        "en": "claude.ai → Organization settings → Members: everyone listed (Role, Seat Type) needs access and has been trained, and people who left have been removed. On Enterprise, also check each custom role's capabilities.",
+        "es": "claude.ai → Organization settings → Members: todas las personas de la lista (Role, Seat Type) necesitan el acceso y están formadas, y quienes se fueron ya no están. En Enterprise, revisa también las capacidades de cada rol personalizado."
       }
     },
     {
       "id": "ORG-no-dpp",
-      "version": 1,
+      "version": 2,
       "severity": "required",
       "kind": "manual",
       "scope": "org",
@@ -976,13 +980,14 @@
         "es": "Fuera del Development Partner Program"
       },
       "sources": [
+        "ANT-dpp",
         "ANT-data-usage",
         "CSIC-4",
         "EU-R3"
       ],
       "explain": {
-        "en": "Joining Anthropic's Development Partner Program shares the organisation's Claude Code data for model improvement. Don't join if anyone works with restricted data.",
-        "es": "Unirse al Development Partner Program de Anthropic comparte los datos de Claude Code de la organización para mejorar los modelos. No te unas si alguien trabaja con datos restringidos."
+        "en": "Anthropic's Development Partner Program shares the organisation's Claude Code inputs and outputs (first-party API) with Anthropic for model improvement, keeps them up to 2 years and applies to all members. The opt-in lives in the Claude Console, not in claude.ai. Don't join if anyone works with restricted data.",
+        "es": "El Development Partner Program de Anthropic cede las entradas y salidas de Claude Code de la organización (API de Anthropic) para mejorar los modelos, las conserva hasta 2 años y afecta a todos los miembros. La adhesión está en la Claude Console, no en claude.ai. No te adhieras si alguien trabaja con datos restringidos."
       },
       "risk": {
         "en": "Restricted research data would be used to train models.",
@@ -993,7 +998,8 @@
           "org_admin"
         ],
         "account_types": [
-          "team"
+          "team",
+          "api"
         ]
       },
       "platforms": [
@@ -1003,8 +1009,8 @@
       ],
       "recheck_days": 180,
       "how_to_verify": {
-        "en": "claude.ai → Organization settings: confirm the organisation has not opted in.",
-        "es": "claude.ai → Organization settings (configuración de la organización): confirma que la organización no se ha adherido."
+        "en": "Claude Console → platform.claude.com/settings/privacy → 'Usage data and feedback': the Development Partner Program offers 'Join', not 'Leave'. Invoice-billed organisations ask their Anthropic account executive. If someone else owns the Console account, ask them to confirm.",
+        "es": "Claude Console → platform.claude.com/settings/privacy → 'Usage data and feedback': el Development Partner Program ofrece 'Join', no 'Leave'. Las organizaciones con facturación por factura preguntan a su gestor de cuenta de Anthropic. Si la cuenta de la Console es de otra persona, pídele que lo confirme."
       }
     },
     {

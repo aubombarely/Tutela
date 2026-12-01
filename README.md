@@ -1,6 +1,6 @@
 <img src="assets/Tutela_logo.svg" width="260"/>
 
-<img src="https://img.shields.io/badge/version-v0.1.0-teal"/>
+<img src="https://img.shields.io/badge/version-v0.2.0-teal"/>
 <img src="https://img.shields.io/badge/python-3.8%2B-blue"/>
 <img src="https://img.shields.io/badge/platform-Linux%20%7C%20macOS-lightgrey"/>
 
@@ -47,7 +47,7 @@ Install from the marketplace (after the GitHub repo is published):
 Then run `/tutela setup` once. The checker can also be used directly:
 
 ```bash
-python3 scripts/tutela_check.py [--report | --hook] [--format text|json]
+python3 scripts/tutela_check.py [--report | --hook | --save-report] [--format text|json]
                                 [--record ID=yes|no|na ...] [--configure KEY=VALUE ...]
                                 [--show-state] [--forget] [--dry_run] [--version]
 ```
@@ -57,12 +57,13 @@ python3 scripts/tutela_check.py [--report | --hook] [--format text|json]
 | Option | Meaning |
 |---|---|
 | `--report` | Full report (default) |
+| `--save-report` | Write the report as Markdown to `~/.tutela/reports/tutela_report_<date>.md` (owner-only) and print its path. Local only: never upload or share it |
 | `--hook` | SessionStart mode: throttled, quiet unless a required item needs attention, always exits 0 |
 | `--format text\|json` | Report format; JSON is what the skill reads |
 | `--record ID=yes\|no\|na` | Store a manual answer with today's date (repeatable) |
 | `--configure KEY=VALUE` | Set a profile field: `language`, `account_types`, `role`, `machine`, `work_dirs`, `interval_days`, `cleanup_days` (repeatable; lists comma-separated) |
 | `--show-state` | Print everything Tutela stores |
-| `--forget` | Delete everything Tutela stores |
+| `--forget` | Delete everything Tutela stores (state and saved reports) |
 | `--dry_run` | Print the paths that would be used, then exit |
 | `--catalogue PATH` | Use another requirements file |
 | `--home`, `--cwd`, `--managed-dir` | Override locations (testing) |
@@ -80,7 +81,8 @@ Tutela/
 └── test/                  unittest suite + fixtures
 ```
 
-Tutela writes only `~/.tutela/state.json`. It never writes Claude Code
+Tutela writes only `~/.tutela/state.json` and, on request, Markdown reports in
+`~/.tutela/reports/`. It never writes Claude Code
 settings: changes are proposed by the skill and applied only with the user's
 approval.
 
@@ -94,7 +96,8 @@ user's plan terms.
 - **Stored:** profile (language, account types, role, machine type, work
   folders, re-check interval, retention days), manual answers (yes/no/n.a.,
   date, requirement version), time of the last check and of the last setup
-  reminder.
+  reminder; Markdown reports only when you ask for them (`--save-report`),
+  without file paths from the profile.
 - **Never stored:** names, emails, account IDs, prompts, file contents.
 - **No network:** the checker makes no network calls and sends no telemetry.
 - **Access:** folder `0700`, file `0600`.

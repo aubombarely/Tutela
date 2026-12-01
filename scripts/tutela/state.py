@@ -111,9 +111,34 @@ def save_state(path: Path, state: dict) -> None:
         raise
 
 
+def reports_dir(path: Path) -> Path:
+    """Folder for saved Markdown reports, next to the state file."""
+    return Path(path).parent / "reports"
+
+
+def save_report(path: Path, name: str, text: str) -> Path:
+    """Write a report into reports_dir(path): directory 0700, file 0600. Returns its path."""
+    folder = reports_dir(path)
+    folder.mkdir(parents=True, exist_ok=True)
+    os.chmod(folder.parent, 0o700)
+    os.chmod(folder, 0o700)
+    out = folder / name
+    fd = os.open(out, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "w", encoding="utf-8") as fh:
+        fh.write(text)
+    os.chmod(out, 0o600)
+    return out
+
+
 def forget(path: Path) -> bool:
-    """Delete the state file (and its backup). True if something was removed."""
+    """Delete the state file, its backup and saved reports. True if something was removed."""
     removed = False
+    folder = reports_dir(path)
+    if folder.is_dir():
+        for p in folder.iterdir():
+            p.unlink()
+        folder.rmdir()
+        removed = True
     for p in (Path(path), Path(path).with_name(Path(path).name + ".bak")):
         if p.exists():
             p.unlink()

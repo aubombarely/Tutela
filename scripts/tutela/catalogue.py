@@ -109,3 +109,17 @@ def applies(entry: dict, profile: dict, platform: str,
     if "data_class" in cond and data_class not in cond["data_class"]:
         return False
     return True
+
+
+def load_sources(path: Path) -> dict:
+    """Map source code -> description from the tables in sources.md ({} if missing)."""
+    try:
+        text = Path(path).read_text(encoding="utf-8")
+    except OSError:
+        return {}
+    sources = {}
+    for line in text.splitlines():
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if len(cells) >= 2 and cells[0].startswith("`") and cells[0].endswith("`"):
+            sources[cells[0].strip("`")] = " — ".join(c for c in cells[1:] if c)
+    return sources

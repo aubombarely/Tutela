@@ -24,11 +24,13 @@ $TUTELA --configure KEY=VALUE  # profile: language, account_types, role, machine
                                #   work_dirs, interval_days, cleanup_days
 $TUTELA --record ID=yes|no|na  # store a manual answer with today's date
 $TUTELA --show-state           # print everything Tutela stores
-$TUTELA --forget               # delete everything Tutela stores
+$TUTELA --save-report          # write a local Markdown report, print its path
+$TUTELA --forget               # delete everything Tutela stores (state and reports)
 ```
 
 It is read-only towards Claude Code settings; it writes only
-`~/.tutela/state.json` (owner-only). If the Bash sandbox blocks that write
+`~/.tutela/state.json` and, with `--save-report`,
+`~/.tutela/reports/tutela_report_<date>.md` (both owner-only). If the Bash sandbox blocks that write
 ("Operation not permitted"), explain it and propose adding `~/.tutela` to
 `sandbox.filesystem.allowWrite` in the user settings (see setup step 2), or
 retry the single command outside the sandbox with the user's approval.
@@ -102,6 +104,10 @@ Bring this machine and the user's practice into line, one approved change at a t
    user to go and check before ticking. Record ticked items as
    `--record ID=yes`. Ask about unticked ones: `no`, or `na` where the item
    cannot apply to them. Never record `yes` on the user's behalf.
+   If the user's screen does not match `how_to_verify` (menus differ between
+   plans and change over time), do not guess another path from memory: say
+   so, record `no` until it is resolved, and suggest reporting the mismatch
+   so the catalogue can be corrected.
 5. Run `--format json` again and summarise: what now passes, what still
    fails, what the user must do elsewhere (admin console, sysadmin, supervisor).
 
@@ -112,6 +118,10 @@ Bring this machine and the user's practice into line, one approved change at a t
    items due for re-checking, and items that are n.a. for this profile and why.
    Mention any `SETTINGS-READ-*` info rows (unreadable settings files).
 3. Offer to fix the failures through setup.
+4. If the user wants a record, offer `--save-report` and give them the path
+   it prints. The report stays on their machine: never publish it as an
+   Artifact or doc, attach it to a connector or e-mail, or read it back into
+   a shareable page.
 
 ## Rules
 
@@ -119,6 +129,8 @@ Bring this machine and the user's practice into line, one approved change at a t
 - Tutela itself makes no network calls. The audit output you read (profile,
   work folders, settings details) reaches the model as tool output under the
   user's plan terms. Never copy it into Artifacts, docs, connectors or web
-  requests.
+  requests. The same applies to saved reports. A teaching handout from
+  explain mode is fine to share, because it holds only catalogue texts and
+  nothing about the user's machine.
 - A manual item passes only when the user ticked it.
 - When citing a source, use `sources.md`; do not invent clause numbers.

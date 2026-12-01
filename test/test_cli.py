@@ -1,5 +1,6 @@
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -154,7 +155,9 @@ class TestReport(CliFixture):
         self.assertFalse(self.state.exists())
 
     def test_version(self):
-        self.assertIn("v0.1.0", self.run_cli("--version").stdout)
+        init = (ROOT / "scripts" / "tutela" / "__init__.py").read_text()
+        version = re.search(r'^VERSION = "(v\d+\.\d+\.\d+)"', init, re.M).group(1)
+        self.assertIn(version, self.run_cli("--version").stdout)
 
 
 if __name__ == "__main__":

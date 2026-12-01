@@ -51,7 +51,13 @@ https://research-and-innovation.ec.europa.eu/document/2b6cf7e5-36ac-41cb-aab5-0d
 | `ANT-managed` | Claude Code managed settings — https://code.claude.com/docs/en/managed-settings |
 | `ANT-claude-dir` | The .claude directory — https://code.claude.com/docs/en/claude-directory |
 | `ANT-training` | Privacy Center, "Is my data used for model training?" — https://privacy.claude.com/en/articles/7996868-is-my-data-used-for-model-training |
-| `ANT-org-admin` | Managing members on Team and Enterprise plans — https://support.claude.com/en/articles/9267385-manage-members-on-team-and-enterprise-plans |
+| `ANT-org-admin` | Manage members on Team and Enterprise plans — https://support.claude.com/en/articles/13133750-manage-members-on-team-and-enterprise-plans (the former 9267385 link now opens an unrelated article; replaced 2026-12-01) |
+| `ANT-roles` | Roles and permissions — https://support.claude.com/en/articles/9267276-roles-and-permissions |
+| `ANT-seats` | Purchase and manage seats on Team plans — https://support.claude.com/en/articles/12004354-purchase-and-manage-seats-on-team-plans |
+| `ANT-autoconnect` | Auto-connect your organization's apps to Claude — https://support.claude.com/en/articles/15537633-auto-connect-your-organization-s-apps-to-claude |
+| `ANT-rbac-enterprise` | Set up role-based permissions on Enterprise plans — https://support.claude.com/en/articles/13930458-set-up-role-based-permissions-on-enterprise-plans |
+| `ANT-feedback-settings` | Manage user feedback settings on Team and Enterprise plans — https://support.claude.com/en/articles/10504844-manage-user-feedback-settings-on-team-and-enterprise-plans |
+| `ANT-dpp` | About the Development Partner Program — https://support.claude.com/en/articles/11174108-about-the-development-partner-program |
 
 ## LAB — group rules
 

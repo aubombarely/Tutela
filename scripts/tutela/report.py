@@ -124,3 +124,78 @@ def format_table(rows: list, lang: str) -> str:
         out.append("  ".join(str(row[i]).ljust(widths[i]) for i in range(3)) + "  " + row[3])
     out.insert(1, "-" * (sum(widths) + 6 + len(t["cols"][3])))
     return "\n".join(out)
+
+
+MD_TEXT = {
+    "en": {
+        "title": "Tutela report", "date": "Date", "version": "Tutela version",
+        "profile": "Profile", "summary": "Summary",
+        "warning": "**Local file. Do not upload or share it** (no Artifacts, docs, "
+                   "connectors or e-mail): it maps where your Claude setup is weak.",
+        "open": "Needs attention", "ok": "Passing", "na": "Not applicable",
+        "why": "Why", "risk": "Risk", "check": "How to check", "found": "Found",
+        "sources": "Sources", "none": "Nothing needs attention.",
+        "footer": "Source details: catalogue/sources.md in the Tutela plugin. "
+                  "Tutela is not a legal opinion; for data protection ask your DPO.",
+        "profile_line": "language {language}; accounts {accounts}; role {role}; machine {machine}",
+    },
+    "es": {
+        "title": "Informe de Tutela", "date": "Fecha", "version": "Versión de Tutela",
+        "profile": "Perfil", "summary": "Resumen",
+        "warning": "**Fichero local. No lo subas ni lo compartas** (ni Artifacts, ni docs, "
+                   "ni conectores, ni correo): señala dónde tu configuración de Claude es débil.",
+        "open": "Requiere atención", "ok": "Cumple", "na": "No aplica",
+        "why": "Por qué", "risk": "Riesgo", "check": "Cómo comprobarlo", "found": "Detectado",
+        "sources": "Fuentes", "none": "Nada requiere atención.",
+        "footer": "Detalle de las fuentes: catalogue/sources.md en el plugin Tutela. "
+                  "Tutela no es una opinión jurídica; para protección de datos consulta a tu DPD.",
+        "profile_line": "idioma {language}; cuentas {accounts}; rol {role}; equipo {machine}",
+    },
+}
+_OPEN = ("fail", "error", "due")
+_SEV_ORDER = {"required": 0, "recommended": 1, "info": 2}
+
+
+def _txt(entry: dict, key: str, lang: str) -> str:
+    field = entry.get(key) or {}
+    return field.get(lang) or field.get("en") or ""
+
+
+def format_markdown(rows: list, entries: dict, sources: dict, profile: dict,
+                    today, version: str) -> str:
+    """Local Markdown report. Holds no file paths, names or settings values from the profile."""
+    lang = profile.get("language", "en")
+    t, st = MD_TEXT.get(lang, MD_TEXT["en"]), _lang(lang)["status"]
+    counts = {}
+    for r in rows:
+        counts[r["status"]] = counts.get(r["status"], 0) + 1
+    summary = ", ".join(f"{n} {s}" for s, n in sorted(counts.items()))
+    out = [f"# {t['title']}", "", t["warning"], "",
+           f"- {t['date']}: {today.isoformat()}", f"- {t['version']}: {version}",
+           "- " + t["profile"] + ": " + t["profile_line"].format(
+               language=lang, accounts=", ".join(profile.get("account_types", [])),
+               role=profile.get("role", "?"), machine=profile.get("machine", "?")),
+           f"- {t['summary']}: {summary}", "", f"## {t['open']}", ""]
+    open_rows = sorted((r for r in rows if r["status"] in _OPEN),
+                       key=lambda r: (_SEV_ORDER.get(r["severity"], 9), r["id"]))
+    if not open_rows:
+        out += [t["none"], ""]
+    for r in open_rows:
+        e = entries.get(r["id"], {})
+        out += [f"### {r['title']} — {st.get(r['status'], r['status'])} ({r['severity']})", ""]
+        if _txt(e, "explain", lang):
+            out.append(f"- **{t['why']}:** {_txt(e, 'explain', lang)}")
+        if _txt(e, "risk", lang):
+            out.append(f"- **{t['risk']}:** {_txt(e, 'risk', lang)}")
+        if r["kind"] == "manual" and _txt(e, "how_to_verify", lang):
+            out.append(f"- **{t['check']}:** {_txt(e, 'how_to_verify', lang)}")
+        elif r["detail"] and r["detail"] != "manual":
+            out.append(f"- **{t['found']}:** `{r['detail']}`")
+        names = [f"{s} ({sources[s]})" if s in sources else s for s in r["sources"]]
+        out += [f"- **{t['sources']}:** " + "; ".join(names), ""]
+    for status, heading in (("pass", t["ok"]), ("na", t["na"])):
+        hits = [r for r in rows if r["status"] == status]
+        if hits:
+            out += [f"## {heading}", ""] + [f"- {r['title']}" for r in hits] + [""]
+    out += ["---", "", t["footer"], ""]
+    return "\n".join(out)

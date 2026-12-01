@@ -21,6 +21,7 @@ manual entry.
 | `test_report.py` | evaluation statuses, sorting, hook summary (max 6 lines), en/es |
 | `test_cli.py` | hook throttling, first-run reminder once a day, exit 0 on errors, record/configure/forget, runtime |
 | `test_catalogue_integrity.py` | the shipped catalogue: expected ids, sources defined, how-to-verify texts |
+| `test_save_report.py` | `--save-report` (0600/0700, no profile paths, en/es), `--forget` removes reports, sources.md loader, Team-plan ORG texts |
 | `test_plugin_files.py` | hook wiring, marketplace/manifest names, skill, templates, fresh-HOME smoke test |
 
 Expected result: all tests pass.
