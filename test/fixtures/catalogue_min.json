@@ -1,0 +1,32 @@
+{
+  "catalogue_version": 1,
+  "entries": [
+    {
+      "id": "ANT-env-feedback",
+      "version": 1,
+      "severity": "required",
+      "title": {"en": "Feedback commands disabled", "es": "Comandos de feedback desactivados"},
+      "sources": ["ANT-data-usage"],
+      "kind": "auto",
+      "scope": "machine",
+      "explain": {"en": "Explain.", "es": "Explicación."},
+      "risk": {"en": "Risk.", "es": "Riesgo."},
+      "check": {"type": "env_set", "var": "DISABLE_FEEDBACK_COMMAND"},
+      "fix": {"type": "settings_merge", "target": "user", "patch": {"env": {"DISABLE_FEEDBACK_COMMAND": "1"}}},
+      "recheck_days": null,
+      "platforms": ["darwin", "linux", "win32"]
+    },
+    {
+      "id": "PRA-disclosure",
+      "version": 1,
+      "severity": "required",
+      "title": {"en": "AI use declared", "es": "Uso de IA declarado"},
+      "sources": ["EU-R2", "CSIC-6"],
+      "kind": "manual",
+      "scope": "practice",
+      "explain": {"en": "Explain.", "es": "Explicación."},
+      "risk": {"en": "Risk.", "es": "Riesgo."},
+      "recheck_days": 180
+    }
+  ]
+}
