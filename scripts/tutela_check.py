@@ -62,7 +62,7 @@ def _default_managed_dir() -> Path:
 
 # ------------------------------------------------------------ argument parsing
 
-def _parse_args(argv=None) -> argparse.Namespace:
+def _parse_args(argv: "list | None" = None) -> argparse.Namespace:
     ap = argparse.ArgumentParser(
         prog="tutela_check",
         description="Audit Claude Code use against CSIC/EU AI guidelines and lab rules "
@@ -112,7 +112,7 @@ def _parse_configure(pairs: list, home: Path) -> dict:
 
 # ------------------------------------------------------------ modes
 
-def _context(args, profile: dict) -> tuple:
+def _context(args: argparse.Namespace, profile: dict) -> tuple:
     project = find_project_root(args.cwd)
     settings, problems = load_effective_settings(args.home, project, args.managed_dir)
     ctx = Ctx(home=args.home, project=project, platform=sys.platform, env=dict(os.environ),
@@ -120,7 +120,7 @@ def _context(args, profile: dict) -> tuple:
     return ctx, problems
 
 
-def _run_hook(args, spath: Path) -> int:
+def _run_hook(args: argparse.Namespace, spath: Path) -> int:
     state = load_state(spath)
     today = date.today()
     profile = state.get("profile")
@@ -150,7 +150,7 @@ def _run_hook(args, spath: Path) -> int:
     return 0
 
 
-def _run_report(args, spath: Path) -> int:
+def _run_report(args: argparse.Namespace, spath: Path) -> int:
     if args.format == "text":
         _print_quote()
     try:
@@ -174,7 +174,7 @@ def _run_report(args, spath: Path) -> int:
     return 0
 
 
-def _run_state_ops(args, spath: Path) -> int:
+def _run_state_ops(args: argparse.Namespace, spath: Path) -> int:
     if args.forget:
         removed = forget(spath)
         _log(f"State {'deleted' if removed else 'not found'}: {spath}")
@@ -211,7 +211,8 @@ def _run_state_ops(args, spath: Path) -> int:
     return 0
 
 
-def main(argv=None) -> int:
+def main(argv: "list | None" = None) -> int:
+    """Entry point; returns the process exit code."""
     args = _parse_args(argv)
     args.home = args.home.expanduser().resolve()
     args.cwd = args.cwd.expanduser().resolve()

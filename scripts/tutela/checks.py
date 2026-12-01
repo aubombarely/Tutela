@@ -39,14 +39,14 @@ def _covers(listed: Path, wanted: Path) -> bool:
     return listed == wanted or listed in wanted.parents
 
 
-def _number(check: dict, ctx: Ctx, key: str):
+def _number(check: dict, ctx: Ctx, key: str) -> "int | float | None":
     if key in check:
         return check[key]
     pkey = check.get(f"{key}_from_profile")
     return ctx.profile.get(pkey) if pkey else None
 
 
-def read_data_class(project: Path):
+def read_data_class(project: Path) -> "str | None":
     """Data class declared under the marker heading of CLAUDE.md, else None."""
     md = Path(project) / "CLAUDE.md"
     try:
@@ -70,23 +70,23 @@ def read_data_class(project: Path):
 
 # ---------------------------------------------------------------- checks
 
-def _env_set(c, ctx):
+def _env_set(c: dict, ctx: Ctx) -> tuple:
     var = c["var"]
     val = (ctx.settings.get("env") or {}).get(var) or ctx.env.get(var)
     return bool(val), f"{var}={'set' if val else 'unset'}"
 
 
-def _setting_equals(c, ctx):
+def _setting_equals(c: dict, ctx: Ctx) -> tuple:
     val = get_path(ctx.settings, c["path"])
     return val == c["value"], f"{c['path']}={val!r}"
 
 
-def _not_setting(c, ctx):
+def _not_setting(c: dict, ctx: Ctx) -> tuple:
     val = get_path(ctx.settings, c["path"])
     return val != c["value"], f"{c['path']}={val!r}"
 
 
-def _setting_max(c, ctx):
+def _setting_max(c: dict, ctx: Ctx) -> tuple:
     limit = _number(c, ctx, "max")
     val = get_path(ctx.settings, c["path"])
     shown = repr(val)
@@ -97,7 +97,7 @@ def _setting_max(c, ctx):
     return val <= limit, f"{c['path']}={shown}, limit {limit}"
 
 
-def _list_contains(c, ctx):
+def _list_contains(c: dict, ctx: Ctx) -> tuple:
     listed = get_path(ctx.settings, c["path"], []) or []
     items = c.get("items")
     if items is None:
@@ -114,12 +114,12 @@ def _list_contains(c, ctx):
     return ok, "missing: " + ", ".join(map(str, missing)) if missing else "all present"
 
 
-def _file_exists(c, ctx):
+def _file_exists(c: dict, ctx: Ctx) -> tuple:
     p = _expand(c["path"], ctx)
     return p.exists(), str(p)
 
 
-def _file_age_max(c, ctx):
+def _file_age_max(c: dict, ctx: Ctx) -> tuple:
     p = _expand(c["path"], ctx)
     days = _number(c, ctx, "days")
     if not p.exists():
@@ -128,7 +128,7 @@ def _file_age_max(c, ctx):
     return days is not None and age <= days, f"{p} age {age} d, limit {days}"
 
 
-def _file_contains(c, ctx):
+def _file_contains(c: dict, ctx: Ctx) -> tuple:
     p = _expand(c["path"], ctx)
     try:
         return c["text"] in p.read_text(encoding="utf-8"), str(p)
@@ -136,12 +136,12 @@ def _file_contains(c, ctx):
         return False, f"{p} unreadable"
 
 
-def _claude_md_data_class(c, ctx):
+def _claude_md_data_class(c: dict, ctx: Ctx) -> tuple:
     dc = read_data_class(ctx.project)
     return dc is not None, f"data class {dc!r}"
 
 
-def _rc_sets_var(c, ctx):
+def _rc_sets_var(c: dict, ctx: Ctx) -> tuple:
     pat = re.compile(rf"(^|[\s'\"]){re.escape(c['var'])}=", re.M)
     for name in RC_FILES:
         try:

@@ -1,0 +1,6 @@
+name: tutela
+channels:
+  - conda-forge
+dependencies:
+  - python>=3.8
+  # standard library only; no other packages

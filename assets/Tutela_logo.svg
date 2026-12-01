@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="260" height="80" viewBox="0 0 260 80" role="img" aria-label="Tutela">
+  <path d="M40 8 L68 18 V38 C68 56 56 68 40 74 C24 68 12 56 12 38 V18 Z" fill="#4C9BE8"/>
+  <path d="M28 40 L37 49 L54 30" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="84" y="52" font-family="Georgia, 'Times New Roman', serif" font-size="36" fill="#333333">TVTELA</text>
+</svg>

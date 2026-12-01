@@ -95,6 +95,7 @@ def forget(path: Path) -> bool:
 
 def record_answer(state: dict, entry_id: str, value: str, version: int,
                   today: date) -> None:
+    """Store a yes/no/na answer with today's date and the entry version."""
     if value not in ANSWER_VALUES:
         raise ValueError(f"answer must be one of {ANSWER_VALUES}, got {value!r}")
     state.setdefault("answers", {})[entry_id] = {
@@ -102,6 +103,7 @@ def record_answer(state: dict, entry_id: str, value: str, version: int,
 
 
 def manual_status(entry: dict, state: dict, today: date) -> str:
+    """pass / fail / na from a valid answer; due when missing, expired or outdated."""
     ans = (state.get("answers") or {}).get(entry["id"])
     if not ans or ans.get("version") != entry["version"]:
         return "due"

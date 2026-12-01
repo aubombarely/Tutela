@@ -23,7 +23,8 @@ def find_project_root(cwd: Path) -> Path:
     return cwd
 
 
-def get_path(settings: dict, dotted: str, default=None):
+def get_path(settings: dict, dotted: str, default: object = None) -> object:
+    """Value at a dotted path such as 'sandbox.filesystem.denyRead', else default."""
     node = settings
     for part in dotted.split("."):
         if not isinstance(node, dict) or part not in node:

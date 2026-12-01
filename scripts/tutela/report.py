@@ -45,7 +45,7 @@ def _row(entry: dict, status: str, detail: str, lang: str) -> dict:
             "sources": list(entry["sources"]), "detail": detail}
 
 
-def _evaluate_entry(entry: dict, ctx: Ctx, state: dict, data_class) -> tuple:
+def _evaluate_entry(entry: dict, ctx: Ctx, state: dict, data_class: "str | None") -> tuple:
     if not applies(entry, ctx.profile, ctx.platform, data_class):
         return "na", "does not apply to this profile/platform/project"
     if entry["kind"] == "manual":
@@ -66,6 +66,7 @@ def _evaluate_entry(entry: dict, ctx: Ctx, state: dict, data_class) -> tuple:
 
 
 def evaluate(catalogue: dict, ctx: Ctx, state: dict, problems: list) -> list:
+    """One result row per catalogue entry, plus info rows for settings read problems."""
     lang = ctx.profile.get("language", "en")
     data_class = read_data_class(ctx.project)
     rows = []
@@ -81,10 +82,11 @@ def evaluate(catalogue: dict, ctx: Ctx, state: dict, problems: list) -> list:
 
 
 def attention_rows(rows: list) -> list:
+    """Required rows that failed or are due."""
     return [r for r in rows if r["severity"] == "required" and r["status"] in ("fail", "due")]
 
 
-def hook_summary(rows: list, lang: str):
+def hook_summary(rows: list, lang: str) -> "str | None":
     """At most MAX_HOOK_LINES lines, or None when nothing required needs attention."""
     hits = attention_rows(rows)
     if not hits:
@@ -101,10 +103,12 @@ def hook_summary(rows: list, lang: str):
 
 
 def nag_text(lang: str) -> str:
+    """First-run reminder to run /tutela setup."""
     return _lang(lang)["nag"]
 
 
 def format_table(rows: list, lang: str) -> str:
+    """Plain-text table of rows in the given language."""
     t = _lang(lang)
     body = [(t["status"].get(r["status"], r["status"]), r["severity"], r["title"],
              ", ".join(r["sources"])) for r in rows]
