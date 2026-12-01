@@ -889,8 +889,8 @@
       "kind": "manual",
       "scope": "org",
       "title": {
-        "en": "Connectors set per role",
-        "es": "Conectores configurados por rol"
+        "en": "Connectors limited to what is needed",
+        "es": "Conectores limitados a lo necesario"
       },
       "sources": [
         "ANT-autoconnect",
@@ -932,8 +932,8 @@
       "kind": "manual",
       "scope": "org",
       "title": {
-        "en": "Capabilities limited by role",
-        "es": "Capacidades limitadas por rol"
+        "en": "Claude access limited to trained people",
+        "es": "Acceso a Claude limitado a personas formadas"
       },
       "sources": [
         "ANT-org-admin",

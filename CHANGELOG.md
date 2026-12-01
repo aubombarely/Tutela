@@ -22,7 +22,8 @@
   levels are Enterprise only. `ORG-no-dpp`: the opt-in is in the Claude Console
   (platform.claude.com), not claude.ai; now also applies to API accounts.
   `ORG-rate-chats`: the toggle can be locked as "Restricted"; added a practical
-  check (no 👍/👎 buttons).
+  check (no 👍/👎 buttons). Titles of `ORG-capabilities` and `ORG-connectors`
+  no longer promise per-role controls.
 - `ANT-org-admin` pointed at an article that now opens an unrelated page.
 
 ### Changed
