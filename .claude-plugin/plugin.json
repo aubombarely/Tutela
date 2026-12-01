@@ -1,0 +1,9 @@
+{
+  "name": "tutela",
+  "version": "0.1.0",
+  "description": "Explain, set up and audit the responsible and confidential use of Claude in research (CSIC AI decalogue, EU Living Guidelines, Anthropic docs, lab rules). EN/ES.",
+  "author": {
+    "name": "Aureliano Bombarely"
+  },
+  "license": "MIT"
+}

@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "Tutela"
+abstract: >
+  Claude Code plugin that explains, sets up and audits the responsible and
+  confidential use of Claude in research, following the CSIC AI decalogue and
+  the EU Living Guidelines on generative AI in research. Named after Tutela,
+  the Roman goddess of protection and guardianship.
+authors:
+  - family-names: Bombarely
+    given-names: Aureliano
+    email: aubombarely@gmail.com
+    orcid: "https://orcid.org/0000-0001-6257-8914"
+version: "v0.1.0"
+date-released: "2026-12-01"
+license: MIT
+repository-code: "https://github.com/aubombarely/Tutela"
+keywords:
+  - generative AI
+  - research integrity
+  - confidentiality
+  - Claude Code
+  - compliance
