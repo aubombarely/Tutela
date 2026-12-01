@@ -1,0 +1,1497 @@
+{
+  "catalogue_version": 1,
+  "sources_read": "2026-12-01",
+  "entries": [
+    {
+      "id": "ANT-sandbox-enabled",
+      "version": 1,
+      "severity": "required",
+      "kind": "auto",
+      "scope": "machine",
+      "title": {
+        "en": "Sandbox enabled",
+        "es": "Sandbox activado"
+      },
+      "sources": [
+        "ANT-sandbox",
+        "CSIC-7",
+        "EU-R3",
+        "LAB-manual"
+      ],
+      "explain": {
+        "en": "The sandbox makes the operating system block shell commands from reading or writing outside the folders you allow. Permission rules alone only cover Claude's own file tools; a script Claude runs can still read any file you can.",
+        "es": "El sandbox hace que el sistema operativo impida a los comandos de shell leer o escribir fuera de las carpetas permitidas. Las reglas de permisos solo cubren las herramientas de ficheros de Claude; un script que Claude ejecute puede leer cualquier fichero al que tú tengas acceso."
+      },
+      "risk": {
+        "en": "Without it, a command can read confidential folders, credentials or other projects and send their content to the model.",
+        "es": "Sin él, un comando puede leer carpetas confidenciales, credenciales u otros proyectos y enviar su contenido al modelo."
+      },
+      "applies_if": {},
+      "platforms": [
+        "darwin",
+        "linux"
+      ],
+      "recheck_days": null,
+      "check": {
+        "type": "setting_equals",
+        "path": "sandbox.enabled",
+        "value": true
+      },
+      "fix": {
+        "type": "settings_merge",
+        "target": "user",
+        "patch": {
+          "sandbox": {
+            "enabled": true
+          }
+        }
+      }
+    },
+    {
+      "id": "ANT-sandbox-failclosed",
+      "version": 1,
+      "severity": "recommended",
+      "kind": "auto",
+      "scope": "machine",
+      "title": {
+        "en": "Sandbox fails closed",
+        "es": "El sandbox falla de forma segura"
+      },
+      "sources": [
+        "ANT-sandbox",
+        "CSIC-7"
+      ],
+      "explain": {
+        "en": "With failIfUnavailable, Claude Code refuses to start when the sandbox cannot run, instead of silently running without it.",
+        "es": "Con failIfUnavailable, Claude Code no arranca si el sandbox no puede ejecutarse, en lugar de funcionar sin él sin avisar."
+      },
+      "risk": {
+        "en": "A broken sandbox would otherwise go unnoticed and leave every folder readable.",
+        "es": "Si no, un sandbox averiado pasaría desapercibido y todas las carpetas quedarían legibles."
+      },
+      "applies_if": {},
+      "platforms": [
+        "darwin",
+        "linux"
+      ],
+      "recheck_days": null,
+      "check": {
+        "type": "setting_equals",
+        "path": "sandbox.failIfUnavailable",
+        "value": true
+      },
+      "fix": {
+        "type": "settings_merge",
+        "target": "user",
+        "patch": {
+          "sandbox": {
+            "failIfUnavailable": true
+          }
+        }
+      }
+    },
+    {
+      "id": "ANT-sandbox-strict",
+      "version": 1,
+      "severity": "recommended",
+      "kind": "auto",
+      "scope": "machine",
+      "title": {
+        "en": "Sandbox strict mode",
+        "es": "Modo estricto del sandbox"
+      },
+      "sources": [
+        "ANT-sandbox",
+        "CSIC-7",
+        "LAB-manual"
+      ],
+      "explain": {
+        "en": "Strict mode (allowUnsandboxedCommands: false) stops Claude from retrying a blocked command outside the sandbox, even with your approval. It removes the easiest way to leak data by accident, at the cost of doing some tasks by hand.",
+        "es": "El modo estricto (allowUnsandboxedCommands: false) impide que Claude reintente fuera del sandbox un comando bloqueado, incluso con tu aprobación. Elimina la forma más fácil de filtrar datos por accidente, a cambio de hacer algunas tareas a mano."
+      },
+      "risk": {
+        "en": "An approval given in a hurry can let a command read restricted data outside the sandbox.",
+        "es": "Una aprobación dada con prisa puede permitir que un comando lea datos restringidos fuera del sandbox."
+      },
+      "applies_if": {},
+      "platforms": [
+        "darwin",
+        "linux"
+      ],
+      "recheck_days": null,
+      "check": {
+        "type": "setting_equals",
+        "path": "sandbox.allowUnsandboxedCommands",
+        "value": false
+      },
+      "fix": {
+        "type": "settings_merge",
+        "target": "user",
+        "patch": {
+          "sandbox": {
+            "allowUnsandboxedCommands": false
+          }
+        }
+      }
+    },
+    {
+      "id": "ANT-sandbox-strict-restricted",
+      "version": 1,
+      "severity": "required",
+      "kind": "auto",
+      "scope": "project",
+      "title": {
+        "en": "Strict sandbox for a RESTRICTED project",
+        "es": "Sandbox estricto en un proyecto RESTRINGIDO"
+      },
+      "sources": [
+        "ANT-sandbox",
+        "CSIC-4",
+        "EU-R3",
+        "LAB-manual"
+      ],
+      "explain": {
+        "en": "Strict mode (allowUnsandboxedCommands: false) stops Claude from retrying a blocked command outside the sandbox, even with your approval. It removes the easiest way to leak data by accident, at the cost of doing some tasks by hand.",
+        "es": "El modo estricto (allowUnsandboxedCommands: false) impide que Claude reintente fuera del sandbox un comando bloqueado, incluso con tu aprobación. Elimina la forma más fácil de filtrar datos por accidente, a cambio de hacer algunas tareas a mano."
+      },
+      "risk": {
+        "en": "An approval given in a hurry can let a command read restricted data outside the sandbox.",
+        "es": "Una aprobación dada con prisa puede permitir que un comando lea datos restringidos fuera del sandbox."
+      },
+      "applies_if": {
+        "data_class": [
+          "RESTRICTED"
+        ]
+      },
+      "platforms": [
+        "darwin",
+        "linux"
+      ],
+      "recheck_days": null,
+      "check": {
+        "type": "setting_equals",
+        "path": "sandbox.allowUnsandboxedCommands",
+        "value": false
+      },
+      "fix": {
+        "type": "settings_merge",
+        "target": "project_local",
+        "patch": {
+          "sandbox": {
+            "allowUnsandboxedCommands": false
+          }
+        }
+      }
+    },
+    {
+      "id": "ANT-sandbox-denyread",
+      "version": 1,
+      "severity": "required",
+      "kind": "auto",
+      "scope": "machine",
+      "title": {
+        "en": "Personal folders blocked from shell reads",
+        "es": "Carpetas personales bloqueadas para lectura"
+      },
+      "sources": [
+        "ANT-sandbox",
+        "CSIC-4",
+        "EU-R3",
+        "LAB-manual"
+      ],
+      "explain": {
+        "en": "The sandbox should deny reading Documents, Desktop and Downloads (or your whole home folder), and allow only the folders you work in. Most personal and unrelated confidential files live there.",
+        "es": "El sandbox debe denegar la lectura de Documentos, Escritorio y Descargas (o de toda tu carpeta personal) y permitir solo las carpetas de trabajo. Ahí suelen estar los ficheros personales y otros datos confidenciales."
+      },
+      "risk": {
+        "en": "Claude could read unrelated files such as contracts, reviews or other people's data while working on something else.",
+        "es": "Claude podría leer ficheros ajenos a la tarea, como contratos, revisiones o datos de otras personas."
+      },
+      "applies_if": {},
+      "platforms": [
+        "darwin",
+        "linux"
+      ],
+      "recheck_days": null,
+      "check": {
+        "type": "list_contains",
+        "path": "sandbox.filesystem.denyRead",
+        "match": "all",
+        "paths": true,
+        "items": [
+          "~/Documents",
+          "~/Desktop",
+          "~/Downloads"
+        ]
+      },
+      "fix": {
+        "type": "settings_merge",
+        "target": "user",
+        "patch": {
+          "sandbox": {
+            "filesystem": {
+              "denyRead": [
+                "~/Documents",
+                "~/Desktop",
+                "~/Downloads"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "ANT-sandbox-allowread-workdirs",
+      "version": 1,
+      "severity": "recommended",
+      "kind": "auto",
+      "scope": "machine",
+      "title": {
+        "en": "Work folders explicitly allowed",
+        "es": "Carpetas de trabajo permitidas explícitamente"
+      },
+      "sources": [
+        "ANT-sandbox",
+        "LAB-manual"
+      ],
+      "explain": {
+        "en": "Each work folder in your Tutela profile should be in the sandbox allowRead list, so blocking personal folders doesn't block your own projects.",
+        "es": "Cada carpeta de trabajo de tu perfil de Tutela debe estar en la lista allowRead del sandbox, para que bloquear las carpetas personales no bloquee tus propios proyectos."
+      },
+      "risk": {
+        "en": "Blocked work folders push people to turn the sandbox off.",
+        "es": "Si las carpetas de trabajo quedan bloqueadas, se tiende a desactivar el sandbox."
+      },
+      "applies_if": {},
+      "platforms": [
+        "darwin",
+        "linux"
+      ],
+      "recheck_days": null,
+      "check": {
+        "type": "list_contains",
+        "path": "sandbox.filesystem.allowRead",
+        "match": "all",
+        "paths": true,
+        "items_from_profile": "work_dirs"
+      },
+      "fix": {
+        "type": "settings_merge",
+        "target": "user",
+        "patch": {
+          "sandbox": {
+            "filesystem": {
+              "allowRead": "<work_dirs from profile>"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "ANT-deny-credentials",
+      "version": 1,
+      "severity": "required",
+      "kind": "auto",
+      "scope": "machine",
+      "title": {
+        "en": "Credential files denied",
+        "es": "Ficheros de credenciales denegados"
+      },
+      "sources": [
+        "ANT-permissions",
+        "CSIC-7",
+        "LAB-manual"
+      ],
+      "explain": {
+        "en": "Deny rules stop Claude's file tools from reading SSH keys, cloud credentials and .env files that hold passwords or API keys.",
+        "es": "Las reglas de denegación impiden que las herramientas de ficheros de Claude lean claves SSH, credenciales de la nube y ficheros .env con contraseñas o claves de API."
+      },
+      "risk": {
+        "en": "A secret read into a session is sent to the model and stays in local transcripts.",
+        "es": "Un secreto leído en una sesión se envía al modelo y queda en las transcripciones locales."
+      },
+      "applies_if": {},
+      "platforms": [
+        "darwin",
+        "linux",
+        "win32"
+      ],
+      "recheck_days": null,
+      "check": {
+        "type": "list_contains",
+        "path": "permissions.deny",
+        "match": "all",
+        "items": [
+          "Read(~/.ssh/**)",
+          "Read(~/.aws/**)",
+          "Read(**/.env)"
+        ]
+      },
+      "fix": {
+        "type": "settings_merge",
+        "target": "user",
+        "patch": {
+          "permissions": {
+            "deny": [
+              "Read(~/.ssh/**)",
+              "Read(~/.aws/**)",
+              "Read(**/.env)"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "ANT-env-feedback",
+      "version": 1,
+      "severity": "required",
+      "kind": "auto",
+      "scope": "machine",
+      "title": {
+        "en": "Feedback commands disabled",
+        "es": "Comandos de feedback desactivados"
+      },
+      "sources": [
+        "ANT-data-usage",
+        "ANT-env-vars",
+        "CSIC-4",
+        "EU-R3",
+        "LAB-manual"
+      ],
+      "explain": {
+        "en": "/feedback, /bug and /share send the whole session transcript to Anthropic, where it is kept for 5 years and may be used to improve products. DISABLE_FEEDBACK_COMMAND=1 removes these commands.",
+        "es": "/feedback, /bug y /share envían la transcripción completa de la sesión a Anthropic, que la conserva 5 años y puede usarla para mejorar sus productos. DISABLE_FEEDBACK_COMMAND=1 elimina estos comandos."
+      },
+      "risk": {
+        "en": "One feedback report from a session with restricted data hands that data to a third party outside the plan's training protections.",
+        "es": "Un solo informe de feedback desde una sesión con datos restringidos entrega esos datos a un tercero, fuera de las protecciones del plan."
+      },
+      "applies_if": {},
+      "platforms": [
+        "darwin",
+        "linux",
+        "win32"
+      ],
+      "recheck_days": null,
+      "check": {
+        "type": "env_set",
+        "var": "DISABLE_FEEDBACK_COMMAND"
+      },
+      "fix": {
+        "type": "settings_merge",
+        "target": "user",
+        "patch": {
+          "env": {
+            "DISABLE_FEEDBACK_COMMAND": "1"
+          }
+        }
+      }
+    },
+    {
+      "id": "ANT-env-survey",
+      "version": 1,
+      "severity": "recommended",
+      "kind": "auto",
+      "scope": "machine",
+      "title": {
+        "en": "Session survey disabled",
+        "es": "Encuesta de sesión desactivada"
+      },
+      "sources": [
+        "ANT-data-usage",
+        "ANT-env-vars"
+      ],
+      "explain": {
+        "en": "The session-quality survey can upload the transcript if you answer yes to sharing it (kept up to 6 months). CLAUDE_CODE_DISABLE_FEEDBACK_SURVEY=1 turns the survey off.",
+        "es": "La encuesta de calidad de sesión puede subir la transcripción si aceptas compartirla (se conserva hasta 6 meses). CLAUDE_CODE_DISABLE_FEEDBACK_SURVEY=1 la desactiva."
+      },
+      "risk": {
+        "en": "A quick 'yes' can share a confidential session.",
+        "es": "Un 'sí' rápido puede compartir una sesión confidencial."
+      },
+      "applies_if": {},
+      "platforms": [
+        "darwin",
+        "linux",
+        "win32"
+      ],
+      "recheck_days": null,
+      "check": {
+        "type": "env_set",
+        "var": "CLAUDE_CODE_DISABLE_FEEDBACK_SURVEY"
+      },
+      "fix": {
+        "type": "settings_merge",
+        "target": "user",
+        "patch": {
+          "env": {
+            "CLAUDE_CODE_DISABLE_FEEDBACK_SURVEY": "1"
+          }
+        }
+      }
+    },
+    {
+      "id": "ANT-env-telemetry",
+      "version": 1,
+      "severity": "recommended",
+      "kind": "auto",
+      "scope": "machine",
+      "title": {
+        "en": "Usage telemetry disabled",
+        "es": "Telemetría de uso desactivada"
+      },
+      "sources": [
+        "ANT-env-vars",
+        "CSIC-4"
+      ],
+      "explain": {
+        "en": "DISABLE_TELEMETRY=1 stops usage metrics. They contain no code, file paths or commands, so this is data minimisation rather than a confidentiality fix. Setting it to 0 or false does not turn it back on; remove it instead.",
+        "es": "DISABLE_TELEMETRY=1 detiene las métricas de uso. No contienen código, rutas ni comandos, así que es minimización de datos más que confidencialidad. Ponerla a 0 o false no la reactiva; hay que eliminarla."
+      },
+      "risk": {
+        "en": "Low: usage patterns leave the machine.",
+        "es": "Bajo: los patrones de uso salen del equipo."
+      },
+      "applies_if": {},
+      "platforms": [
+        "darwin",
+        "linux",
+        "win32"
+      ],
+      "recheck_days": null,
+      "check": {
+        "type": "env_set",
+        "var": "DISABLE_TELEMETRY"
+      },
+      "fix": {
+        "type": "settings_merge",
+        "target": "user",
+        "patch": {
+          "env": {
+            "DISABLE_TELEMETRY": "1"
+          }
+        }
+      }
+    },
+    {
+      "id": "ANT-env-errors",
+      "version": 1,
+      "severity": "recommended",
+      "kind": "auto",
+      "scope": "machine",
+      "title": {
+        "en": "Error reporting disabled",
+        "es": "Informes de errores desactivados"
+      },
+      "sources": [
+        "ANT-data-usage",
+        "ANT-env-vars"
+      ],
+      "explain": {
+        "en": "DISABLE_ERROR_REPORTING=1 stops error reports to a third-party error tracker.",
+        "es": "DISABLE_ERROR_REPORTING=1 detiene el envío de informes de errores a un servicio externo de seguimiento."
+      },
+      "risk": {
+        "en": "Error reports can include fragments of what was running when Claude Code failed.",
+        "es": "Los informes de errores pueden incluir fragmentos de lo que se ejecutaba cuando Claude Code falló."
+      },
+      "applies_if": {},
+      "platforms": [
+        "darwin",
+        "linux",
+        "win32"
+      ],
+      "recheck_days": null,
+      "check": {
+        "type": "env_set",
+        "var": "DISABLE_ERROR_REPORTING"
+      },
+      "fix": {
+        "type": "settings_merge",
+        "target": "user",
+        "patch": {
+          "env": {
+            "DISABLE_ERROR_REPORTING": "1"
+          }
+        }
+      }
+    },
+    {
+      "id": "ANT-cleanup-days",
+      "version": 1,
+      "severity": "required",
+      "kind": "auto",
+      "scope": "machine",
+      "title": {
+        "en": "Local transcripts kept briefly",
+        "es": "Transcripciones locales conservadas poco tiempo"
+      },
+      "sources": [
+        "ANT-claude-dir",
+        "ANT-settings",
+        "CSIC-4",
+        "LAB-manual"
+      ],
+      "explain": {
+        "en": "Claude Code keeps full session transcripts in plaintext under ~/.claude/projects for 30 days by default. cleanupPeriodDays shortens this to the value in your Tutela profile. If you need transcripts as an AI-use record for a paper, keep a summary log instead (see PRA-ai-use-log).",
+        "es": "Claude Code guarda las transcripciones completas en texto plano en ~/.claude/projects durante 30 días por defecto. cleanupPeriodDays lo reduce al valor de tu perfil de Tutela. Si necesitas las transcripciones como registro del uso de IA para un artículo, guarda un resumen (ver PRA-ai-use-log)."
+      },
+      "risk": {
+        "en": "Unencrypted copies of confidential sessions pile up on the disk and in backups.",
+        "es": "Se acumulan en el disco y en las copias de seguridad copias sin cifrar de sesiones confidenciales."
+      },
+      "applies_if": {},
+      "platforms": [
+        "darwin",
+        "linux",
+        "win32"
+      ],
+      "recheck_days": null,
+      "check": {
+        "type": "setting_max",
+        "path": "cleanupPeriodDays",
+        "max_from_profile": "cleanup_days",
+        "default": 30
+      },
+      "fix": {
+        "type": "settings_merge",
+        "target": "user",
+        "patch": {
+          "cleanupPeriodDays": "<cleanup_days from profile>"
+        }
+      }
+    },
+    {
+      "id": "ANT-history-age",
+      "version": 1,
+      "severity": "recommended",
+      "kind": "manual",
+      "scope": "machine",
+      "title": {
+        "en": "Prompt history cleared regularly",
+        "es": "Historial de prompts borrado con regularidad"
+      },
+      "sources": [
+        "ANT-claude-dir",
+        "CSIC-4"
+      ],
+      "explain": {
+        "en": "~/.claude/history.jsonl keeps every prompt you type, forever; cleanupPeriodDays does not touch it. Delete it from time to time, or set CLAUDE_CODE_SKIP_PROMPT_HISTORY=1 (you then lose session resume).",
+        "es": "~/.claude/history.jsonl guarda todos los prompts que escribes, para siempre; cleanupPeriodDays no lo borra. Elimínalo de vez en cuando o define CLAUDE_CODE_SKIP_PROMPT_HISTORY=1 (perderás la opción de reanudar sesiones)."
+      },
+      "risk": {
+        "en": "Prompts often quote confidential text, names and results.",
+        "es": "Los prompts suelen citar texto confidencial, nombres y resultados."
+      },
+      "applies_if": {},
+      "platforms": [
+        "darwin",
+        "linux",
+        "win32"
+      ],
+      "recheck_days": 30,
+      "how_to_verify": {
+        "en": "Delete or empty ~/.claude/history.jsonl (or confirm CLAUDE_CODE_SKIP_PROMPT_HISTORY=1 is set), then answer yes.",
+        "es": "Borra o vacía ~/.claude/history.jsonl (o confirma que CLAUDE_CODE_SKIP_PROMPT_HISTORY=1 está definida) y responde sí."
+      }
+    },
+    {
+      "id": "ANT-no-bypass",
+      "version": 1,
+      "severity": "required",
+      "kind": "auto",
+      "scope": "machine",
+      "title": {
+        "en": "Bypass-permissions mode not the default",
+        "es": "El modo sin permisos no es el predeterminado"
+      },
+      "sources": [
+        "ANT-permissions",
+        "CSIC-3",
+        "EU-R1"
+      ],
+      "explain": {
+        "en": "bypassPermissions lets Claude act without asking. Keeping a human approval step is the practical form of the oversight both the CSIC and the EU require, especially with agents.",
+        "es": "bypassPermissions permite que Claude actúe sin preguntar. Mantener la aprobación humana es la forma práctica de la supervisión que exigen el CSIC y la UE, sobre todo con agentes."
+      },
+      "risk": {
+        "en": "Actions with side effects (deleting, sending, publishing) happen without anyone checking them.",
+        "es": "Se ejecutan acciones con efectos (borrar, enviar, publicar) sin que nadie las revise."
+      },
+      "applies_if": {},
+      "platforms": [
+        "darwin",
+        "linux",
+        "win32"
+      ],
+      "recheck_days": null,
+      "check": {
+        "type": "not_setting",
+        "path": "permissions.defaultMode",
+        "value": "bypassPermissions"
+      },
+      "fix": {
+        "type": "settings_merge",
+        "target": "user",
+        "patch": {
+          "permissions": {
+            "defaultMode": "default"
+          }
+        }
+      }
+    },
+    {
+      "id": "ANT-managed-bypass",
+      "version": 1,
+      "severity": "required",
+      "kind": "auto",
+      "scope": "machine",
+      "title": {
+        "en": "Bypass mode disabled on the shared server",
+        "es": "Modo sin permisos desactivado en el servidor compartido"
+      },
+      "sources": [
+        "ANT-managed",
+        "CSIC-7",
+        "LAB-manual"
+      ],
+      "explain": {
+        "en": "On shared servers, the administrator should set permissions.disableBypassPermissionsMode to \"disable\" in managed settings, which users cannot override.",
+        "es": "En servidores compartidos, el administrador debe fijar permissions.disableBypassPermissionsMode a \"disable\" en la configuración gestionada, que los usuarios no pueden cambiar."
+      },
+      "risk": {
+        "en": "One user in bypass mode can affect shared data and other accounts.",
+        "es": "Un solo usuario en modo sin permisos puede afectar a datos compartidos y a otras cuentas."
+      },
+      "applies_if": {
+        "machine": [
+          "shared_server"
+        ]
+      },
+      "platforms": [
+        "darwin",
+        "linux"
+      ],
+      "recheck_days": null,
+      "check": {
+        "type": "setting_equals",
+        "path": "permissions.disableBypassPermissionsMode",
+        "value": "disable"
+      },
+      "fix": {
+        "type": "note_for_sysadmin",
+        "text": "Add {\"permissions\": {\"disableBypassPermissionsMode\": \"disable\"}} to /etc/claude-code/managed-settings.json (Linux) or /Library/Application Support/ClaudeCode/managed-settings.json (macOS)."
+      }
+    },
+    {
+      "id": "LAB-personal-configdir",
+      "version": 1,
+      "severity": "recommended",
+      "kind": "auto",
+      "scope": "machine",
+      "title": {
+        "en": "Personal account kept separate",
+        "es": "Cuenta personal separada"
+      },
+      "sources": [
+        "ANT-env-vars",
+        "LAB-manual"
+      ],
+      "explain": {
+        "en": "If you also use a personal Claude account, give it its own CLAUDE_CONFIG_DIR (for example an alias in ~/.zshrc), so logins, memory and transcripts never mix with work.",
+        "es": "Si también usas una cuenta personal de Claude, dale su propio CLAUDE_CONFIG_DIR (por ejemplo, un alias en ~/.zshrc) para que inicios de sesión, memoria y transcripciones no se mezclen con el trabajo."
+      },
+      "risk": {
+        "en": "Work data can end up in a personal account, under consumer terms.",
+        "es": "Los datos de trabajo pueden acabar en una cuenta personal, bajo condiciones de consumidor."
+      },
+      "applies_if": {
+        "account_types": [
+          "personal"
+        ]
+      },
+      "platforms": [
+        "darwin",
+        "linux"
+      ],
+      "recheck_days": null,
+      "check": {
+        "type": "rc_sets_var",
+        "var": "CLAUDE_CONFIG_DIR"
+      },
+      "fix": {
+        "type": "shell_rc",
+        "text": "alias claude-personal='CLAUDE_CONFIG_DIR=$HOME/.claude-personal claude'"
+      }
+    },
+    {
+      "id": "LAB-claude-md-section",
+      "version": 1,
+      "severity": "recommended",
+      "kind": "auto",
+      "scope": "project",
+      "title": {
+        "en": "Project declares its data class",
+        "es": "El proyecto declara su clase de datos"
+      },
+      "sources": [
+        "LAB-manual",
+        "CSIC-4",
+        "EU-R3"
+      ],
+      "explain": {
+        "en": "The project's CLAUDE.md should contain the section '## AI use and confidentiality' with a 'Data class:' line (Open, RESTRICTED or Deployed service). Claude reads it every session, and Tutela uses it to apply stricter checks to RESTRICTED projects.",
+        "es": "El CLAUDE.md del proyecto debe contener la sección '## AI use and confidentiality' con una línea 'Data class:' (Open, RESTRICTED o Deployed service). Claude la lee en cada sesión y Tutela la usa para aplicar controles más estrictos a los proyectos RESTRINGIDOS."
+      },
+      "risk": {
+        "en": "Nobody, Claude included, knows which rules apply to the data in front of them.",
+        "es": "Nadie, tampoco Claude, sabe qué normas se aplican a los datos con los que trabaja."
+      },
+      "applies_if": {},
+      "platforms": [
+        "darwin",
+        "linux",
+        "win32"
+      ],
+      "recheck_days": null,
+      "check": {
+        "type": "claude_md_data_class"
+      },
+      "fix": {
+        "type": "add_claude_md_section"
+      }
+    },
+    {
+      "id": "LAB-info-mcp",
+      "version": 1,
+      "severity": "info",
+      "kind": "info",
+      "scope": "machine",
+      "title": {
+        "en": "Review connected tools",
+        "es": "Revisa las herramientas conectadas"
+      },
+      "sources": [
+        "CSIC-7",
+        "LAB-manual"
+      ],
+      "explain": {
+        "en": "Run `claude mcp list` and check each connector. Anything written through a connector follows that service's sharing rules, not Anthropic's.",
+        "es": "Ejecuta `claude mcp list` y revisa cada conector. Lo que se escribe a través de un conector sigue las normas de ese servicio, no las de Anthropic."
+      },
+      "risk": {
+        "en": "Data can leave through a connector nobody remembers adding.",
+        "es": "Los datos pueden salir por un conector que nadie recuerda haber añadido."
+      },
+      "applies_if": {},
+      "platforms": [
+        "darwin",
+        "linux",
+        "win32"
+      ],
+      "recheck_days": null
+    },
+    {
+      "id": "LAB-info-allow-rules",
+      "version": 1,
+      "severity": "info",
+      "kind": "info",
+      "scope": "project",
+      "title": {
+        "en": "Review accumulated allow rules",
+        "es": "Revisa las reglas de permiso acumuladas"
+      },
+      "sources": [
+        "ANT-permissions",
+        "CSIC-3"
+      ],
+      "explain": {
+        "en": "Each 'always allow' click adds a rule to .claude/settings.local.json. Review them now and then and remove destructive ones (rm, DROP, DELETE, --force).",
+        "es": "Cada clic en 'permitir siempre' añade una regla a .claude/settings.local.json. Revísalas de vez en cuando y elimina las destructivas (rm, DROP, DELETE, --force)."
+      },
+      "risk": {
+        "en": "Old blanket approvals let destructive commands run unreviewed.",
+        "es": "Aprobaciones antiguas permiten ejecutar comandos destructivos sin revisión."
+      },
+      "applies_if": {},
+      "platforms": [
+        "darwin",
+        "linux",
+        "win32"
+      ],
+      "recheck_days": null
+    },
+    {
+      "id": "ORG-rate-chats",
+      "version": 1,
+      "severity": "required",
+      "kind": "manual",
+      "scope": "org",
+      "title": {
+        "en": "Chat ratings turned off",
+        "es": "Valoraciones de chats desactivadas"
+      },
+      "sources": [
+        "ANT-training",
+        "CSIC-4",
+        "LAB-manual"
+      ],
+      "explain": {
+        "en": "A thumbs up/down stores the whole conversation for up to 5 years. Owners can switch ratings off for everyone with 'Rate chats' under Data and Privacy.",
+        "es": "Un pulgar arriba/abajo guarda la conversación completa hasta 5 años. Los propietarios pueden desactivar las valoraciones para todos con 'Rate chats' en Data and Privacy."
+      },
+      "risk": {
+        "en": "Any member can share a confidential chat with one click.",
+        "es": "Cualquier miembro puede compartir un chat confidencial con un clic."
+      },
+      "applies_if": {
+        "role": [
+          "org_admin"
+        ],
+        "account_types": [
+          "team"
+        ]
+      },
+      "platforms": [
+        "darwin",
+        "linux",
+        "win32"
+      ],
+      "recheck_days": 180,
+      "how_to_verify": {
+        "en": "claude.ai → Organization settings → Data and Privacy → 'Rate chats' is off.",
+        "es": "claude.ai → Organization settings (configuración de la organización) → Data and Privacy → 'Rate chats' está desactivado."
+      }
+    },
+    {
+      "id": "ORG-connectors",
+      "version": 1,
+      "severity": "required",
+      "kind": "manual",
+      "scope": "org",
+      "title": {
+        "en": "Connectors set per role",
+        "es": "Conectores configurados por rol"
+      },
+      "sources": [
+        "ANT-org-admin",
+        "CSIC-7",
+        "LAB-manual"
+      ],
+      "explain": {
+        "en": "Set each connector to Always allow, Needs approval or Blocked per role. Block unused ones; require approval for any that write outside (Drive, Slack, Notion).",
+        "es": "Configura cada conector como Always allow, Needs approval o Blocked según el rol. Bloquea los que no se usen y exige aprobación para los que escriben fuera (Drive, Slack, Notion)."
+      },
+      "risk": {
+        "en": "Members connect services that copy data outside the organisation.",
+        "es": "Los miembros conectan servicios que copian datos fuera de la organización."
+      },
+      "applies_if": {
+        "role": [
+          "org_admin"
+        ],
+        "account_types": [
+          "team"
+        ]
+      },
+      "platforms": [
+        "darwin",
+        "linux",
+        "win32"
+      ],
+      "recheck_days": 180,
+      "how_to_verify": {
+        "en": "claude.ai → Organization settings → Connectors.",
+        "es": "claude.ai → Organization settings (configuración de la organización) → Connectors."
+      }
+    },
+    {
+      "id": "ORG-capabilities",
+      "version": 1,
+      "severity": "required",
+      "kind": "manual",
+      "scope": "org",
+      "title": {
+        "en": "Capabilities limited by role",
+        "es": "Capacidades limitadas por rol"
+      },
+      "sources": [
+        "ANT-org-admin",
+        "CSIC-9",
+        "LAB-manual"
+      ],
+      "explain": {
+        "en": "Grant Claude Code, web search and memory only to roles that need them and have been trained.",
+        "es": "Concede Claude Code, búsqueda web y memoria solo a los roles que los necesitan y han recibido formación."
+      },
+      "risk": {
+        "en": "Untrained users get powerful tools by default.",
+        "es": "Usuarios sin formación reciben por defecto herramientas potentes."
+      },
+      "applies_if": {
+        "role": [
+          "org_admin"
+        ],
+        "account_types": [
+          "team"
+        ]
+      },
+      "platforms": [
+        "darwin",
+        "linux",
+        "win32"
+      ],
+      "recheck_days": 180,
+      "how_to_verify": {
+        "en": "claude.ai → Organization settings → Roles → Capabilities.",
+        "es": "claude.ai → Organization settings (configuración de la organización) → Roles → Capabilities."
+      }
+    },
+    {
+      "id": "ORG-no-dpp",
+      "version": 1,
+      "severity": "required",
+      "kind": "manual",
+      "scope": "org",
+      "title": {
+        "en": "Not in the Development Partner Program",
+        "es": "Fuera del Development Partner Program"
+      },
+      "sources": [
+        "ANT-data-usage",
+        "CSIC-4",
+        "EU-R3"
+      ],
+      "explain": {
+        "en": "Joining Anthropic's Development Partner Program shares the organisation's Claude Code data for model improvement. Don't join if anyone works with restricted data.",
+        "es": "Unirse al Development Partner Program de Anthropic comparte los datos de Claude Code de la organización para mejorar los modelos. No te unas si alguien trabaja con datos restringidos."
+      },
+      "risk": {
+        "en": "Restricted research data would be used to train models.",
+        "es": "Datos de investigación restringidos se usarían para entrenar modelos."
+      },
+      "applies_if": {
+        "role": [
+          "org_admin"
+        ],
+        "account_types": [
+          "team"
+        ]
+      },
+      "platforms": [
+        "darwin",
+        "linux",
+        "win32"
+      ],
+      "recheck_days": 180,
+      "how_to_verify": {
+        "en": "claude.ai → Organization settings: confirm the organisation has not opted in.",
+        "es": "claude.ai → Organization settings (configuración de la organización): confirma que la organización no se ha adherido."
+      }
+    },
+    {
+      "id": "ORG-ask-admin",
+      "version": 1,
+      "severity": "required",
+      "kind": "manual",
+      "scope": "org",
+      "title": {
+        "en": "Your admin confirmed the organisation settings",
+        "es": "Tu administrador confirmó la configuración de la organización"
+      },
+      "sources": [
+        "LAB-manual",
+        "LAB-students"
+      ],
+      "explain": {
+        "en": "Some protections (chat ratings, connectors, capabilities, data sharing) can only be set by the organisation owner. Ask them, or your supervisor, to confirm they are set.",
+        "es": "Algunas protecciones (valoraciones, conectores, capacidades, cesión de datos) solo las puede configurar el propietario de la organización. Pide a esa persona, o a tu supervisor, que confirme que están configuradas."
+      },
+      "risk": {
+        "en": "You rely on protections that may not exist.",
+        "es": "Confías en protecciones que quizá no existen."
+      },
+      "applies_if": {
+        "role": [
+          "member",
+          "student"
+        ],
+        "account_types": [
+          "team"
+        ]
+      },
+      "platforms": [
+        "darwin",
+        "linux",
+        "win32"
+      ],
+      "recheck_days": 180,
+      "how_to_verify": {
+        "en": "Ask your organisation admin or supervisor.",
+        "es": "Pregunta al administrador de la organización o a tu supervisor."
+      }
+    },
+    {
+      "id": "PER-training-optout",
+      "version": 1,
+      "severity": "required",
+      "kind": "manual",
+      "scope": "machine",
+      "title": {
+        "en": "Personal account: model training switched off",
+        "es": "Cuenta personal: entrenamiento de modelos desactivado"
+      },
+      "sources": [
+        "ANT-training",
+        "CSIC-4",
+        "EU-R3"
+      ],
+      "explain": {
+        "en": "Personal (Free, Pro, Max) accounts follow consumer terms, where you decide whether your chats and coding sessions may be used to train models. Switch that option off in your privacy settings.",
+        "es": "Las cuentas personales (Free, Pro, Max) siguen las condiciones de consumidor, donde decides si tus chats y sesiones de código pueden usarse para entrenar modelos. Desactiva esa opción en tus ajustes de privacidad."
+      },
+      "risk": {
+        "en": "Research content you share could be used to train future models.",
+        "es": "El contenido de investigación que compartas podría usarse para entrenar futuros modelos."
+      },
+      "applies_if": {
+        "account_types": [
+          "personal"
+        ]
+      },
+      "platforms": [
+        "darwin",
+        "linux",
+        "win32"
+      ],
+      "recheck_days": 180,
+      "how_to_verify": {
+        "en": "claude.ai → Settings → Privacy: the option to use your data to improve models is off.",
+        "es": "claude.ai → Ajustes → Privacidad: la opción de usar tus datos para mejorar los modelos está desactivada."
+      }
+    },
+    {
+      "id": "PER-no-restricted",
+      "version": 1,
+      "severity": "required",
+      "kind": "manual",
+      "scope": "machine",
+      "title": {
+        "en": "No restricted data in the personal account",
+        "es": "Sin datos restringidos en la cuenta personal"
+      },
+      "sources": [
+        "CSIC-4",
+        "EU-R3",
+        "LAB-students"
+      ],
+      "explain": {
+        "en": "Unpublished results, collaborators' data, manuscripts and proposals belong only in the institutional account.",
+        "es": "Los resultados no publicados, los datos de colaboradores, los manuscritos y las propuestas solo van en la cuenta institucional."
+      },
+      "risk": {
+        "en": "Institutional data processed under terms the institution never agreed to.",
+        "es": "Datos institucionales tratados con condiciones que la institución no aceptó."
+      },
+      "applies_if": {
+        "account_types": [
+          "personal"
+        ]
+      },
+      "platforms": [
+        "darwin",
+        "linux",
+        "win32"
+      ],
+      "recheck_days": 180,
+      "how_to_verify": {
+        "en": "Think about the last months of personal-account use.",
+        "es": "Piensa en el uso de la cuenta personal de los últimos meses."
+      }
+    },
+    {
+      "id": "PRJ-data-class",
+      "version": 1,
+      "severity": "recommended",
+      "kind": "manual",
+      "scope": "project",
+      "title": {
+        "en": "Data class agreed with your supervisor",
+        "es": "Clase de datos acordada con tu supervisor"
+      },
+      "sources": [
+        "LAB-manual",
+        "LAB-students",
+        "CSIC-4"
+      ],
+      "explain": {
+        "en": "The data class in this project's CLAUDE.md (Open, RESTRICTED or Deployed service) should be agreed with the PI or supervisor. Grant proposals and manuscripts are RESTRICTED by default.",
+        "es": "La clase de datos del CLAUDE.md del proyecto (Open, RESTRICTED o Deployed service) debe acordarse con el IP o supervisor. Las propuestas y los manuscritos son RESTRINGIDOS por defecto."
+      },
+      "risk": {
+        "en": "A project labelled Open by mistake loses the stricter checks.",
+        "es": "Un proyecto marcado como Open por error pierde los controles más estrictos."
+      },
+      "applies_if": {},
+      "platforms": [
+        "darwin",
+        "linux",
+        "win32"
+      ],
+      "recheck_days": null,
+      "how_to_verify": {
+        "en": "Check the 'Data class:' line in CLAUDE.md with your supervisor.",
+        "es": "Revisa con tu supervisor la línea 'Data class:' del CLAUDE.md."
+      }
+    },
+    {
+      "id": "PRA-personal-data-lawful",
+      "version": 1,
+      "severity": "required",
+      "kind": "manual",
+      "scope": "practice",
+      "title": {
+        "en": "Third-party personal data only with a lawful basis",
+        "es": "Datos personales de terceros solo con base legal"
+      },
+      "sources": [
+        "EU-R3",
+        "EU-R4",
+        "CSIC-2",
+        "CSIC-4"
+      ],
+      "explain": {
+        "en": "Don't give other people's personal data (emails, CVs, candidate files, patient or participant data) to an AI tool unless they consented or there is another lawful basis under EU data-protection rules, with a clear purpose. Anonymise where you can.",
+        "es": "No proporciones datos personales de otras personas (correos, CV, expedientes de candidatos, datos de pacientes o participantes) a una herramienta de IA salvo que hayan dado su consentimiento o exista otra base legal según la normativa europea de protección de datos, con una finalidad clara. Anonimiza cuando puedas."
+      },
+      "risk": {
+        "en": "A GDPR breach for you and the institution; data transferred outside the EU.",
+        "es": "Una infracción del RGPD para ti y la institución; datos transferidos fuera de la UE."
+      },
+      "applies_if": {},
+      "platforms": [
+        "darwin",
+        "linux",
+        "win32"
+      ],
+      "recheck_days": 180,
+      "how_to_verify": {
+        "en": "Review what personal data you have used with Claude recently.",
+        "es": "Revisa qué datos personales has usado con Claude recientemente."
+      }
+    },
+    {
+      "id": "PRA-dpo-consulted",
+      "version": 1,
+      "severity": "recommended",
+      "kind": "manual",
+      "scope": "practice",
+      "title": {
+        "en": "Data-protection officer consulted for personal-data workflows",
+        "es": "Delegado de protección de datos consultado"
+      },
+      "sources": [
+        "CSIC-2",
+        "EU-R4"
+      ],
+      "explain": {
+        "en": "If a recurring workflow processes personal data with Claude (email triage, candidate evaluation, student records), ask the institution's data-protection officer to review it.",
+        "es": "Si un flujo de trabajo habitual trata datos personales con Claude (clasificación de correo, evaluación de candidatos, expedientes de estudiantes), pide al delegado de protección de datos de la institución que lo revise."
+      },
+      "risk": {
+        "en": "A workflow nobody with legal expertise has looked at.",
+        "es": "Un flujo que nadie con conocimientos jurídicos ha revisado."
+      },
+      "applies_if": {},
+      "platforms": [
+        "darwin",
+        "linux",
+        "win32"
+      ],
+      "recheck_days": 365,
+      "how_to_verify": {
+        "en": "Answer n.a. if you have no such workflow.",
+        "es": "Responde n.a. si no tienes ningún flujo así."
+      }
+    },
+    {
+      "id": "PRA-no-review-delegation",
+      "version": 1,
+      "severity": "required",
+      "kind": "manual",
+      "scope": "practice",
+      "title": {
+        "en": "No AI judgement in peer review or proposal evaluation",
+        "es": "Sin juicio de IA en revisiones ni evaluaciones"
+      },
+      "sources": [
+        "EU-R6",
+        "CSIC-4",
+        "CSIC-3"
+      ],
+      "explain": {
+        "en": "When reviewing papers or evaluating proposals, never let AI judge scientific merit, and never put the unpublished manuscript, proposal or review report into an AI tool unless the journal or funder explicitly allows it.",
+        "es": "Al revisar artículos o evaluar propuestas, no dejes que la IA juzgue el mérito científico ni introduzcas el manuscrito, la propuesta o el informe inédito en una herramienta de IA, salvo que la revista o el financiador lo permitan expresamente."
+      },
+      "risk": {
+        "en": "Breach of confidentiality towards authors and of the review rules.",
+        "es": "Vulneración de la confidencialidad de los autores y de las normas de revisión."
+      },
+      "applies_if": {},
+      "platforms": [
+        "darwin",
+        "linux",
+        "win32"
+      ],
+      "recheck_days": 180,
+      "how_to_verify": {
+        "en": "Check your recent reviews and evaluations.",
+        "es": "Revisa tus revisiones y evaluaciones recientes."
+      }
+    },
+    {
+      "id": "PRA-disclosure",
+      "version": 1,
+      "severity": "required",
+      "kind": "manual",
+      "scope": "practice",
+      "title": {
+        "en": "Substantial AI use declared",
+        "es": "Uso sustancial de IA declarado"
+      },
+      "sources": [
+        "EU-R2",
+        "CSIC-5",
+        "CSIC-6"
+      ],
+      "explain": {
+        "en": "Declare which AI tools you used substantially, for what and how you verified the output, following the journal, funder or institution. Substantial means beyond language polishing: literature review, data analysis or interpretation, hypotheses, code. AI is never an author; you remain responsible for the content.",
+        "es": "Declara qué herramientas de IA usaste de forma sustancial, para qué y cómo verificaste el resultado, según la revista, el financiador o la institución. Sustancial es todo lo que va más allá de pulir el idioma: revisión bibliográfica, análisis o interpretación de datos, hipótesis, código. La IA nunca es autora; la responsabilidad del contenido es tuya."
+      },
+      "risk": {
+        "en": "Hiding AI use is a breach of research integrity under the CSIC code.",
+        "es": "Ocultar el uso de IA es una falta de integridad científica según el código del CSIC."
+      },
+      "applies_if": {},
+      "platforms": [
+        "darwin",
+        "linux",
+        "win32"
+      ],
+      "recheck_days": 180,
+      "how_to_verify": {
+        "en": "Check the methods or acknowledgements of your latest manuscript or proposal.",
+        "es": "Revisa los métodos o agradecimientos de tu último manuscrito o propuesta."
+      }
+    },
+    {
+      "id": "PRA-ai-use-log",
+      "version": 1,
+      "severity": "recommended",
+      "kind": "manual",
+      "scope": "practice",
+      "title": {
+        "en": "AI-use log kept per manuscript or grant",
+        "es": "Registro de uso de IA por manuscrito o proyecto"
+      },
+      "sources": [
+        "EU-R2",
+        "CSIC-6"
+      ],
+      "explain": {
+        "en": "Keep a short log per manuscript or grant: tool, model and version, date, task, and how the output was checked. It makes disclosure easy and the work reproducible, and replaces keeping raw transcripts.",
+        "es": "Mantén un registro breve por manuscrito o proyecto: herramienta, modelo y versión, fecha, tarea y cómo se verificó el resultado. Facilita la declaración y la reproducibilidad, y evita guardar las transcripciones completas."
+      },
+      "risk": {
+        "en": "You can't say later what the AI contributed.",
+        "es": "Más adelante no podrás decir qué aportó la IA."
+      },
+      "applies_if": {},
+      "platforms": [
+        "darwin",
+        "linux",
+        "win32"
+      ],
+      "recheck_days": 90,
+      "how_to_verify": {
+        "en": "Open the log of your current manuscript or grant.",
+        "es": "Abre el registro de tu manuscrito o proyecto actual."
+      }
+    },
+    {
+      "id": "PRA-agent-checkpoints",
+      "version": 1,
+      "severity": "required",
+      "kind": "manual",
+      "scope": "practice",
+      "title": {
+        "en": "Human checkpoints for agent work",
+        "es": "Puntos de control humanos en el trabajo con agentes"
+      },
+      "sources": [
+        "EU-R1",
+        "CSIC-3"
+      ],
+      "explain": {
+        "en": "When Claude works as an agent over many steps, you approve the key decisions (methods, filters, thresholds, exclusions) yourself. Delegating to an agent never delegates responsibility.",
+        "es": "Cuando Claude trabaja como agente durante muchos pasos, tú apruebas las decisiones clave (métodos, filtros, umbrales, exclusiones). Delegar en un agente nunca delega la responsabilidad."
+      },
+      "risk": {
+        "en": "Methodological choices nobody made consciously end up in the results.",
+        "es": "Decisiones metodológicas que nadie tomó conscientemente acaban en los resultados."
+      },
+      "applies_if": {},
+      "platforms": [
+        "darwin",
+        "linux",
+        "win32"
+      ],
+      "recheck_days": 180,
+      "how_to_verify": {
+        "en": "Think of your last long agent task: were key decisions yours?",
+        "es": "Piensa en tu última tarea larga con agentes: ¿tomaste tú las decisiones clave?"
+      }
+    },
+    {
+      "id": "PRA-verify-references",
+      "version": 1,
+      "severity": "required",
+      "kind": "manual",
+      "scope": "practice",
+      "title": {
+        "en": "References and facts verified",
+        "es": "Referencias y datos verificados"
+      },
+      "sources": [
+        "EU-R1",
+        "EU-R4",
+        "CSIC-3",
+        "LAB-students"
+      ],
+      "explain": {
+        "en": "Check every reference Claude gives in Crossref or OpenAlex (authors, year, title, journal, DOI) and check that its summary matches the paper. Verify facts and numbers against the original source.",
+        "es": "Comprueba cada referencia que dé Claude en Crossref u OpenAlex (autores, año, título, revista, DOI) y que su resumen coincide con el artículo. Verifica datos y cifras en la fuente original."
+      },
+      "risk": {
+        "en": "Invented or misdescribed papers in your work.",
+        "es": "Artículos inventados o mal descritos en tu trabajo."
+      },
+      "applies_if": {},
+      "platforms": [
+        "darwin",
+        "linux",
+        "win32"
+      ],
+      "recheck_days": 180,
+      "how_to_verify": {
+        "en": "Spot-check the references in your latest document.",
+        "es": "Revisa al azar las referencias de tu último documento."
+      }
+    },
+    {
+      "id": "PRA-training",
+      "version": 1,
+      "severity": "recommended",
+      "kind": "manual",
+      "scope": "practice",
+      "title": {
+        "en": "Training kept up to date",
+        "es": "Formación actualizada"
+      },
+      "sources": [
+        "EU-R5",
+        "CSIC-9"
+      ],
+      "explain": {
+        "en": "Take the group's Claude training and refresh it at least once a year; tools and guidelines change fast (the EU guidelines are revised yearly).",
+        "es": "Realiza la formación del grupo sobre Claude y actualízala al menos una vez al año; las herramientas y las guías cambian rápido (las guías de la UE se revisan cada año)."
+      },
+      "risk": {
+        "en": "Using powerful tools without knowing their limits.",
+        "es": "Usar herramientas potentes sin conocer sus límites."
+      },
+      "applies_if": {},
+      "platforms": [
+        "darwin",
+        "linux",
+        "win32"
+      ],
+      "recheck_days": 365,
+      "how_to_verify": {
+        "en": "When did you last take or refresh the training?",
+        "es": "¿Cuándo hiciste o actualizaste la formación por última vez?"
+      }
+    },
+    {
+      "id": "PRA-footprint",
+      "version": 1,
+      "severity": "recommended",
+      "kind": "manual",
+      "scope": "practice",
+      "title": {
+        "en": "Environmental footprint considered",
+        "es": "Huella ambiental considerada"
+      },
+      "sources": [
+        "EU-R5",
+        "CSIC-10"
+      ],
+      "explain": {
+        "en": "Use AI where it is the right tool, pick the lightest model and effort that does the job, and avoid needless reruns.",
+        "es": "Usa la IA cuando sea la herramienta adecuada, elige el modelo y el nivel de esfuerzo más ligeros que cumplan la tarea y evita repeticiones innecesarias."
+      },
+      "risk": {
+        "en": "Unnecessary energy use and cost.",
+        "es": "Consumo de energía y coste innecesarios."
+      },
+      "applies_if": {},
+      "platforms": [
+        "darwin",
+        "linux",
+        "win32"
+      ],
+      "recheck_days": 365,
+      "how_to_verify": {
+        "en": "Think about your usual model and effort choices.",
+        "es": "Piensa en qué modelo y nivel de esfuerzo sueles elegir."
+      }
+    },
+    {
+      "id": "PRA-students-signed",
+      "version": 1,
+      "severity": "required",
+      "kind": "manual",
+      "scope": "practice",
+      "title": {
+        "en": "Group confidentiality rules read and signed",
+        "es": "Normas de confidencialidad del grupo leídas y firmadas"
+      },
+      "sources": [
+        "LAB-students"
+      ],
+      "explain": {
+        "en": "Read the 'Confidentiality Rules for Students Using Claude' and return the signed acknowledgement to your supervisor.",
+        "es": "Lee las 'Confidentiality Rules for Students Using Claude' y entrega el acuse firmado a tu supervisor."
+      },
+      "risk": {
+        "en": "Working with group data without knowing the rules.",
+        "es": "Trabajar con datos del grupo sin conocer las normas."
+      },
+      "applies_if": {
+        "role": [
+          "student"
+        ]
+      },
+      "platforms": [
+        "darwin",
+        "linux",
+        "win32"
+      ],
+      "recheck_days": 365,
+      "how_to_verify": {
+        "en": "Ask your supervisor if you don't have the document.",
+        "es": "Pide el documento a tu supervisor si no lo tienes."
+      }
+    }
+  ]
+}
